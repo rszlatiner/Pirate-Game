@@ -95,6 +95,9 @@ body.space{--sea:#0a0c2b;--sea2:#2a1a66;--paper:#e9edfb;--paper2:#d7ddf5;--ink:#
 @media(prefers-color-scheme:dark){body.space{--sea:#05061a;--sea2:#17123f;--paper:#1a1f3c;--paper2:#262c54;--ink:#e6e9ff;--mute:#a8b0e0;--red:#7a5af8;--gold:#9d86ff;--line:#3a4274;--ok:#6ad2a8}}
 body.space h1,body.space h2,body.space .fancy{font-family:Orbitron,"Segoe UI",sans-serif;letter-spacing:.04em;font-weight:700}
 body.space h2.title{font-size:26px}
+.kokocard{display:flex;align-items:center;gap:12px;background:var(--paper2);border:2px solid var(--gold);border-radius:14px;padding:8px 12px;margin:10px 0}
+.kokocard svg{width:96px;height:80px;flex:none}
+.kokocard small{display:block;color:var(--mute)}
 .wtoggle{display:flex;gap:8px;margin:8px 0 12px}
 .wbtn{flex:1;border:2px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;font-size:16px;cursor:pointer}
 .wbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;font-weight:700}
@@ -123,7 +126,8 @@ body.space h2.title{font-size:26px}
     <p style="text-align:center" id="introP"><i>A humorous pirate adventure where <b>you</b> decide what happens next. Gather your crew, win allies, spend doubloons wisely, and chase the high score. Choose wisely. Or hilariously. Both work.</i></p>
     <label for="nm" id="nmLbl"><b>What's your pirate name?</b></label>
     <input type="text" id="nm" maxlength="20" placeholder="e.g. Captain Wobblebeard" style="margin:6px 0 12px">
-    <div><b>Choose your sidekick:</b> <span class="pill" style="display:inline-block;margin-left:6px">🐶 Koko always joins your crew too!</span></div>
+    <div id="kokoCard" class="kokocard"></div>
+    <div><b>Choose your second sidekick:</b></div>
     <div class="pets" id="pets"></div>
     <div class="row"><button class="btn" id="bStart">Set sail! ⚓</button><button class="btn alt" id="bResume" hidden>Continue last adventure</button></div>
     <div id="titleSaves"></div>
@@ -577,6 +581,7 @@ function setWorld(w){
 }
 function renderTitle(){
   setWorld(P.world||"pirate");
+  $("kokoCard").innerHTML=`<svg viewBox="-52 -92 118 100" aria-hidden="true">${koo(0,0,1,P.world==="space")}</svg><div><b>🐶 Koko is on your crew in every adventure</b><small>A very silly, very fluffy white shih tzu. He trips over his own ears and has opinions about everything. Pick a second sidekick below.</small></div>`;
   if(!PETS[chosenPet]||(PETS[chosenPet].world||"pirate")!==P.world||chosenPet==="shihtzu")chosenPet=Object.keys(PETS).find(k=>k!=="shihtzu"&&(PETS[k].world||"pirate")===P.world);
   $("titleArt").innerHTML=sceneSVG("title",W().art);
   $("pets").innerHTML=Object.entries(PETS).filter(([k,p])=>k!=="shihtzu"&&(p.world||"pirate")===(P.world||"pirate")).map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
