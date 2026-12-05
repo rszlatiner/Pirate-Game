@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Curse of the Missing Hat – A Pirate Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Orbitron:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--sea:#12304a;--sea2:#1c4a6e;--paper:#f7ecd1;--paper2:#efdfb8;--ink:#3a2a18;--mute:#7a6648;--red:#b3261e;--gold:#c8902e;--line:#d8c392;--ok:#2d7a45}
 @media(prefers-color-scheme:dark){:root{--sea:#0a1822;--sea2:#12304a;--paper:#1f2a33;--paper2:#2a3742;--ink:#efe6d0;--mute:#b3a58a;--red:#ff8a80;--gold:#f0b75a;--line:#3b4b58;--ok:#6ad28b}}
@@ -90,12 +90,20 @@ details.t li{margin:5px 0}
 .sway{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .flick{animation:flick .5s ease-in-out infinite alternate}@keyframes flick{from{opacity:.85}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.drift,.rock,.sway,.flick{animation:none}}
+
+body.space{--sea:#0a0c2b;--sea2:#2a1a66;--paper:#e9edfb;--paper2:#d7ddf5;--ink:#1b2040;--mute:#5a6290;--red:#5b3fd0;--gold:#6a4de0;--line:#b9c1e8;--ok:#1f8a5a}
+@media(prefers-color-scheme:dark){body.space{--sea:#05061a;--sea2:#17123f;--paper:#1a1f3c;--paper2:#262c54;--ink:#e6e9ff;--mute:#a8b0e0;--red:#7a5af8;--gold:#9d86ff;--line:#3a4274;--ok:#6ad2a8}}
+body.space h1,body.space h2,body.space .fancy{font-family:Orbitron,"Segoe UI",sans-serif;letter-spacing:.04em;font-weight:700}
+body.space h2.title{font-size:26px}
+.wtoggle{display:flex;gap:8px;margin:8px 0 12px}
+.wbtn{flex:1;border:2px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;font-size:16px;cursor:pointer}
+.wbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo">🏴‍☠️ The Curse of the Missing Hat</div>
+    <div class="logo" id="logoTxt">🏴‍☠️ The Curse of the Missing Hat</div>
     <div class="tools">
       <button class="tbtn" id="bRewind" disabled>↩ Rewind</button>
       <button class="tbtn" id="bSaveJ">💾 Save</button>
@@ -110,9 +118,10 @@ details.t li{margin:5px 0}
   <!-- TITLE -->
   <div id="vTitle" class="card fade">
     <div class="art" id="titleArt"></div>
-    <h2 class="title">The Curse of the Missing Hat</h2>
-    <p style="text-align:center"><i>A humorous pirate adventure where <b>you</b> decide what happens next. Gather your crew, win allies, spend doubloons wisely, and chase the high score. Choose wisely. Or hilariously. Both work.</i></p>
-    <label for="nm"><b>What's your pirate name?</b></label>
+    <h2 class="title" id="titleH">The Curse of the Missing Hat</h2>
+    <div class="wtoggle" id="wtoggle" role="group" aria-label="Choose your adventure"><button class="wbtn" data-w="pirate">🏴‍☠️ Pirate Seas</button><button class="wbtn" data-w="space">🚀 Deep Space</button></div>
+    <p style="text-align:center" id="introP"><i>A humorous pirate adventure where <b>you</b> decide what happens next. Gather your crew, win allies, spend doubloons wisely, and chase the high score. Choose wisely. Or hilariously. Both work.</i></p>
+    <label for="nm" id="nmLbl"><b>What's your pirate name?</b></label>
     <input type="text" id="nm" maxlength="20" placeholder="e.g. Captain Wobblebeard" style="margin:6px 0 12px">
     <div><b>Choose your sidekick:</b></div>
     <div class="pets" id="pets"></div>
@@ -150,10 +159,10 @@ details.t li{margin:5px 0}
 
   <!-- LEADERBOARD -->
   <div id="vBoard" class="card fade" hidden>
-    <h2 class="title">🏆 Doubloon Leaderboard</h2>
-    <p style="text-align:center;margin-top:-4px"><i>Top treasure hunters on this device.</i></p>
+    <h2 class="title">🏆 Leaderboard</h2>
+    <p style="text-align:center;margin-top:-4px"><i>Top scores on this device for the world you are playing.</i></p>
     <div id="boardList"></div>
-    <p style="font-size:14px;color:var(--mute)"><b>How scoring works:</b> each doubloon = 10 points, each ally = 25 points, plus a bonus for your ending (the harder the ending, the bigger the bonus).</p>
+    <p style="font-size:14px;color:var(--mute)"><b>How scoring works:</b> each doubloon or credit = 10 points, each ally = 25 points, plus a bonus for your ending (the harder the ending, the bigger the bonus).</p>
     <div class="row"><button class="btn alt" id="boardCopy">Copy leaderboard</button><button class="btn alt" id="boardClear">Clear leaderboard</button><button class="btn" data-back>Back</button></div>
     <div id="boardMsg" class="msg"></div>
   </div>
@@ -188,6 +197,7 @@ details.t li{margin:5px 0}
       <li><b>Leaderboard:</b> scores are stored on each device. For a class competition, use the "Copy leaderboard" button and collect results, or have students compare "Journeys" and discuss which choices earned the most doubloons.</li>
       <li><b>Vocabulary round (Grades 8–9):</b> the Captain's Word Test on the deck asks five questions drawn from 22 Tier-2 words (e.g. ominous, ambiguous, meticulous, ubiquitous): fill-in-the-blank and meaning-in-context. Correct words go on the Word Wall in the Log. A Captain's Log prompt then asks students to use three of them in a short paragraph.</li>
       <li><b>Illustrated scenes and sound:</b> every passage has an animated scene. Sound effects are synthesised in the browser and can be muted with the Sound button (handy in a quiet classroom).</li>
+      <li><b>Two worlds, one toggle:</b> students can switch between <b>Pirate Seas</b> and <b>Deep Space</b> on the title screen. The space mission has its own story, characters, endings, vocabulary words and colour theme, so you can set the same task (e.g. “find the three jokes”) in both and compare. Leaderboards are kept separately for each world.</li>
       <li><b>Extension task:</b> each student writes a brand-new passage or side character with two choices and swaps it with a partner.</li>
     </ul>
   </details>
@@ -211,6 +221,12 @@ const NAMES=Object.assign({h_bart:"the Cook's testimony",h_sam:"the Lookout's re
 const ENDINGS={end_nap:"The Great Nap",end_dance:"Dance Floor Legend",end_biscuit:"Treasure! (Mostly Biscuits)",end_pants:"Legend of the Pantsless Pirate",end_fair:"The Diplomat",end_nest:"Nest Egg",end_crab:"Admiral of the Mildly Angry Navy",end_kevin:"Best Friend of a Sea Monster",end_moon:"One Small Step for Pirates",end_alliance:"The Grand Alliance"};
 const BONUS={end_alliance:200,end_fair:120,end_nest:100,end_kevin:100,end_crab:90,end_biscuit:70,end_pants:60,end_dance:50,end_moon:40,end_nap:5};
 
+const WORLDS={
+ pirate:{id:"pirate",avatar:"🏴‍☠️",logo:"🏴‍☠️ The Curse of the Missing Hat",title:"The Curse of the Missing Hat",intro:"A humorous pirate adventure where <b>you</b> decide what happens next. Gather your crew, win allies, spend doubloons wisely, and chase the high score. Choose wisely. Or hilariously. Both work.",nameQ:"What's your pirate name?",ph:"e.g. Captain Wobblebeard",start:"wake",cur:"doubloon",curs:"doubloons",ci:"🪙",allies:Object.keys(ALLIES),endings:Object.keys(ENDINGS),vocab:"vocab",vdone:"vocab_done",payer:"Captain Betty pays you",begin:"Set sail! ⚓",again:"⚓ Sail again (new adventure)",art:"Pirate ship sailing at sunrise"},
+ space:{id:"space",avatar:"👩‍🚀",logo:"🚀 Lost in Space: The Missing Fuel Cell",title:"Lost in Space: The Missing Fuel Cell",intro:"A humorous space adventure where <b>you</b> decide what happens next. Recruit a wonky crew, win allies across the galaxy, spend credits wisely, and chase the high score. Choose wisely. Or hilariously. Both work.",nameQ:"What's your cadet name?",ph:"e.g. Cadet Zoomstick",start:"s_wake",cur:"credit",curs:"credits",ci:"💠",allies:[],endings:[],vocab:"s_vocab",vdone:"s_vocab_done",payer:"Captain Dot credits your account with",begin:"Blast off! 🚀",again:"🚀 Launch again (new mission)",art:"Starship flying past a ringed planet"}
+};
+const WID=()=>(G&&G.world)||P.world||"pirate";
+const W=()=>WORLDS[WID()]||WORLDS.pirate;
 /* ---------------- STORY ---------------- */
 const N={
 wake:{e:"🏴‍☠️",t:"A Very Bad Morning",x:[
@@ -531,15 +547,16 @@ end_alliance:{end:true,e:"🎉",t:"The Grand Alliance",x:[
 /* ---------------- STATE ---------------- */
 const KEY="pirate-cyoa-v2";
 let G=null;   // current run
-let P={endings:[],log:[],last:null,board:[],journeys:[],saves:[],words:[],mute:false};
+let P={endings:[],log:[],last:null,board:[],journeys:[],saves:[],words:[],mute:false,world:"pirate"};
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==="object")P=Object.assign(P,o)}}catch(e){}
 ["endings","log","board","journeys","saves","words"].forEach(k=>{if(!Array.isArray(P[k]))P[k]=[]});
 const save=()=>{try{P.last=G;localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-const newGame=(name,pet)=>({name:(name||"Pirate").trim().slice(0,20)||"Pirate",pet,node:"wake",items:[],gold:3,flags:{},visited:{},hist:[],path:["wake"],scored:false});
+const newGame=(name,pet,world)=>({world:world||"pirate",name:(name||"Pirate").trim().slice(0,20)||"Pirate",pet,node:WORLDS[world||"pirate"].start,items:[],gold:3,flags:{},visited:{},hist:[],path:[WORLDS[world||"pirate"].start],scored:false});
 const snap=()=>JSON.stringify({node:G.node,items:G.items,gold:G.gold,flags:G.flags,visited:G.visited,path:G.path});
 const VCOM=["Even a pirate's best treasure map needs a second look. Try again from a new adventure.","Reading is a pirate's best treasure map. Keep at it.","A solid start. The Code rewards practice.","Not bad at all, sailor.","Impressive. You may use big words at dinner.","Flawless. You may now insult people in four syllables."];
-const fill=s=>s.replace(/\{vcorrect\}/g,G.vr?G.vr.right:0).replace(/\{vcomment\}/g,VCOM[G.vr?G.vr.right:0]||"").replace(/\{vwords\}/g,()=>G.vr&&G.vr.words.length?"<b>Words you earned for your Word Wall:</b><br>"+G.vr.words.map(w=>{const x=WORDS.find(y=>y.w===w);return "• <b>"+esc(w)+"</b>: "+esc(x?x.d:"")}).join("<br>"):"<i>No words earned this time. Take the test again from a new adventure and try for the full set.</i>").replace(/\{NAME\}/g,esc(G.name.toUpperCase())).replace(/\{name\}/g,esc(G.name)).replace(/\{pet\}/g,esc(PETS[G.pet].name)).replace(/\{kind\}/g,PETS[G.pet].kind);
-const allyCount=()=>Object.keys(ALLIES).filter(f=>G.flags[f]).length;
+const fill=s=>s.replace(/\{vcorrect\}/g,G.vr?G.vr.right:0).replace(/\{vcomment\}/g,VCOM[G.vr?G.vr.right:0]||"").replace(/\{vwords\}/g,()=>G.vr&&G.vr.words.length?"<b>Words you earned for your Word Wall:</b><br>"+G.vr.words.map(w=>{const x=ALLWORDS.find(y=>y.w===w);return "• <b>"+esc(w)+"</b>: "+esc(x?x.d:"")}).join("<br>"):"<i>No words earned this time. Take the test again from a new adventure and try for the full set.</i>").replace(/\{NAME\}/g,esc(G.name.toUpperCase())).replace(/\{name\}/g,esc(G.name)).replace(/\{pet\}/g,esc(PETS[G.pet].name)).replace(/\{kind\}/g,PETS[G.pet].kind);
+const allyCount=()=>W().allies.filter(f=>G.flags[f]).length;
+const worldOfEnding=e=>e.startsWith("end_s_")?"space":"pirate";
 const calcScore=()=>{const d=G.gold*10,a=allyCount()*25,b=BONUS[G.node]||0;return {gold:d,allies:a,bonus:b,total:Math.max(0,d)+a+b}};
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})}catch(e){return""}};
 
@@ -551,16 +568,25 @@ document.querySelectorAll("[data-back]").forEach(b=>b.onclick=backFromPanel);
 
 /* ---------------- TITLE ---------------- */
 let chosenPet="parrot";
+function setWorld(w){
+  P.world=WORLDS[w]?w:"pirate";const k=W();
+  document.body.classList.toggle("space",P.world==="space");
+  $("logoTxt").textContent=k.logo;$("titleH").textContent=k.title;$("introP").innerHTML="<i>"+k.intro+"</i>";
+  $("nmLbl").innerHTML="<b>"+k.nameQ+"</b>";$("nm").placeholder=k.ph;$("bStart").textContent=k.begin;
+  document.querySelectorAll(".wbtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===P.world)));
+}
 function renderTitle(){
-  $("titleArt").innerHTML=sceneSVG("title","Pirate ship sailing at sunrise");
+  setWorld(P.world||"pirate");
+  $("titleArt").innerHTML=sceneSVG("title",W().art);
   $("pets").innerHTML=Object.entries(PETS).map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
-  $("endCount").textContent=`${P.endings.length} of ${Object.keys(ENDINGS).length}`;
-  $("endList").innerHTML=Object.entries(ENDINGS).map(([id,t])=>P.endings.includes(id)?`<span class="eb">✓ ${esc(t)}</span>`:`<span class="eb lock">? ? ?</span>`).join("");
+  const myEnds=W().endings;
+  $("endCount").textContent=`${P.endings.filter(e=>myEnds.includes(e)).length} of ${myEnds.length}`;
+  $("endList").innerHTML=myEnds.map(id=>[id,ENDINGS[id]]).map(([id,t])=>P.endings.includes(id)?`<span class="eb">✓ ${esc(t)}</span>`:`<span class="eb lock">? ? ?</span>`).join("");
   $("bResume").hidden=!(P.last&&P.last.node&&!(N[P.last.node]||{}).end);
   if(P.last&&P.last.name&&!$("nm").value)$("nm").value=P.last.name;
   $("titleSaves").innerHTML=P.saves.length?`<h3>Saved journeys</h3>`+P.saves.map(s=>slotHtml(s)).join(""):"";
 }
-function slotHtml(s){return `<div class="slot"><div><b>${esc(s.label)}</b><small>${esc(s.g.name)} · ${esc(N[s.g.node].t)} · 🪙 ${s.g.gold} · saved ${fmtDate(s.when)}</small></div><div class="row" style="margin:0"><button class="btn sm" data-load="${s.id}">Continue</button><button class="btn alt sm" data-del="${s.id}">Delete</button></div></div>`}
+function slotHtml(s){return `<div class="slot"><div><b>${esc(s.label)}</b><small>${esc(s.g.name)} · ${esc(N[s.g.node].t)} · ${(WORLDS[s.g.world]||WORLDS.pirate).ci} ${s.g.gold} · saved ${fmtDate(s.when)}</small></div><div class="row" style="margin:0"><button class="btn sm" data-load="${s.id}">Continue</button><button class="btn alt sm" data-del="${s.id}">Delete</button></div></div>`}
 function slotClicks(e){
   const l=e.target.closest("[data-load]"),d=e.target.closest("[data-del]");
   if(l){const s=P.saves.find(x=>x.id===l.dataset.load);if(s){G=JSON.parse(JSON.stringify(s.g));chosenPet=G.pet;notes=[];save();show("game");render()}}
@@ -568,7 +594,8 @@ function slotClicks(e){
 }
 $("titleSaves").addEventListener("click",slotClicks);$("jSlots").addEventListener("click",slotClicks);
 $("pets").addEventListener("click",e=>{const b=e.target.closest(".pet");if(!b)return;chosenPet=b.dataset.p;renderTitle()});
-$("bStart").onclick=()=>{G=newGame($("nm").value,chosenPet);notes=[];save();show("game");render()};
+$("wtoggle").addEventListener("click",e=>{const b=e.target.closest(".wbtn");if(!b)return;G=null;P.world=b.dataset.w;save();renderTitle();play("click")});
+$("bStart").onclick=()=>{G=newGame($("nm").value,chosenPet,P.world);notes=[];save();show("game");render()};
 $("bResume").onclick=()=>{G=P.last;chosenPet=G.pet;notes=[];show("game");render()};
 $("bHome").onclick=()=>{renderTitle();show("title")};
 
@@ -577,13 +604,13 @@ let notes=[];let fx=[];
 const hasItem=k=>G.items.includes(k);
 function enter(id){
   const n=N[id];notes=[];fx=[];
-  if(id==="vocab"&&!G.vq)G.vq=makeVQ();
-  if(id==="vocab_done"&&G.vr&&!G.vr.paid){G.vr.paid=true;if(G.vr.right>0){G.gold+=G.vr.right;notes.push(`🪙 Captain Betty pays you ${G.vr.right} doubloon${G.vr.right>1?"s":""} for your vocabulary.`);fx.push("coin")}}
+  if(n.vocab&&!G.vq)G.vq=makeVQ();
+  if(n.vdone&&G.vr&&!G.vr.paid){G.vr.paid=true;if(G.vr.right>0){G.gold+=G.vr.right;notes.push(`${W().ci} ${W().payer} ${G.vr.right} ${G.vr.right>1?W().curs:W().cur} for your vocabulary.`);fx.push("coin")}}
   if(!G.visited[id]){
     G.visited[id]=1;
     (n.give||[]).forEach(k=>{if(!hasItem(k)){G.items.push(k);notes.push(`${ITEMS[k][0]} You got the <b>${ITEMS[k][1]}</b>!`);fx.push("item")}});
     (n.take||[]).forEach(k=>{if(hasItem(k)){G.items=G.items.filter(x=>x!==k);notes.push(`${ITEMS[k][0]} You used up the <b>${ITEMS[k][1]}</b>.`)}});
-    if(n.gold){fx.push(n.gold>0?"coin":"down");G.gold+=n.gold;notes.push(`🪙 ${n.gold>0?"You found":"You lost"} ${Math.abs(n.gold)} doubloon${Math.abs(n.gold)>1?"s":""}.`)}
+    if(n.gold){fx.push(n.gold>0?"coin":"down");G.gold+=n.gold;notes.push(`${W().ci} ${n.gold>0?"You found":"You lost"} ${Math.abs(n.gold)} ${Math.abs(n.gold)>1?W().curs:W().cur}.`)}
     (n.set||[]).forEach(f=>{if(!G.flags[f]&&ALLIES[f]){notes.push(`🤝 <b>${ALLIES[f]}</b> is now your ally!`);fx.push("ally")}G.flags[f]=1});
   }
   if(n.end){
@@ -594,10 +621,10 @@ function enter(id){
 function finishRun(id){
   if(G.scored)return;G.scored=true;
   const s=calcScore();
-  const entry={name:G.name,pet:G.pet,score:s.total,gold:G.gold,allies:allyCount(),ending:id,when:Date.now()};
+  const entry={world:WID(),name:G.name,pet:G.pet,score:s.total,gold:G.gold,allies:allyCount(),ending:id,when:Date.now()};
   P.board.push(entry);P.board.sort((a,b)=>b.score-a.score||a.when-b.when);P.board=P.board.slice(0,50);
-  G.rank=P.board.indexOf(entry)+1;G.entryWhen=entry.when;
-  P.journeys.unshift({when:Date.now(),name:G.name,pet:G.pet,ending:id,score:s.total,gold:G.gold,allies:allyCount(),path:compactPath(G.path)});
+  G.rank=P.board.filter(r=>(r.world||"pirate")===WID()).indexOf(entry)+1;G.entryWhen=entry.when;
+  P.journeys.unshift({world:WID(),when:Date.now(),name:G.name,pet:G.pet,ending:id,score:s.total,gold:G.gold,allies:allyCount(),path:compactPath(G.path)});
   P.journeys=P.journeys.slice(0,30);
 }
 const compactPath=p=>{const out=[];p.forEach(id=>{if(N[id]&&out[out.length-1]!==id)out.push(id)});return out.map(id=>N[id].t)};
@@ -614,15 +641,15 @@ function lockMsg(c){
   return "";
 }
 function render(){
-  const n=N[G.node];
+  const n=N[G.node];setWorld(G.world||"pirate");
   $("bRewind").disabled=!G.hist.length||!!n.end;
   $("bSaveJ").disabled=!!n.end;
-  $("hud").innerHTML=`<span class="pill">🏴‍☠️ ${esc(G.name)}</span><span class="pill">${PETS[G.pet].emoji} ${PETS[G.pet].name}</span><span class="pill" title="Doubloons">🪙 ${G.gold}</span><span class="pill" title="${Object.keys(ALLIES).map(f=>(G.flags[f]?"✓ ":"○ ")+ALLIES[f]).join("\n")}">🤝 ${allyCount()}/8 allies</span>`+G.items.map(k=>`<span class="pill" title="${ITEMS[k][1]}">${ITEMS[k][0]} ${ITEMS[k][1]}</span>`).join("");
+  $("hud").innerHTML=`<span class="pill">${W().avatar} ${esc(G.name)}</span><span class="pill">${PETS[G.pet].emoji} ${PETS[G.pet].name}</span><span class="pill" title="${W().curs}">${W().ci} ${G.gold}</span><span class="pill" title="${W().allies.map(f=>(G.flags[f]?"✓ ":"○ ")+ALLIES[f]).join("\n")}">🤝 ${allyCount()}/${W().allies.length} allies</span>`+G.items.map(k=>`<span class="pill" title="${ITEMS[k][1]}">${ITEMS[k][0]} ${ITEMS[k][1]}</span>`).join("");
   $("scene").innerHTML=sceneSVG(G.node,n.t);$("ttl").textContent=n.t;
   let html=n.x.map(p=>`<p>${fill(p)}</p>`).join("");
   if(n.pets&&n.pets[PETS[G.pet].kind])html+=`<p>${fill(n.pets[PETS[G.pet].kind])}</p>`;
   (n.cond||[]).forEach(c=>{if(G.flags[c.flag])html+=`<p>${fill(c.text)}</p>`});
-  if(n.end)html=`<div class="endtag">THE END · Ending ${Object.keys(ENDINGS).indexOf(G.node)+1} of ${Object.keys(ENDINGS).length}</div>`+html;
+  if(n.end)html=`<div class="endtag">THE END · Ending ${W().endings.indexOf(G.node)+1} of ${W().endings.length}</div>`+html;
   $("txt").innerHTML=html;
   $("notes").innerHTML=notes.map(x=>`<div class="n">${x}</div>`).join("");
   const lb=$("logBox");lb.hidden=!n.log;$("logMsg").textContent="";
@@ -631,10 +658,10 @@ function render(){
   if(n.vocab&&G.vq){renderVocab(box)}
   else if(n.end){
     $("story").classList.add("end");
-    const s=calcScore(),done=P.endings.length,tot=Object.keys(ENDINGS).length;
-    $("scoreBox").innerHTML=`<div class="score"><div><span>🪙 Doubloons (${G.gold} × 10)</span><span>${s.gold}</span></div><div><span>🤝 Allies (${allyCount()} × 25)</span><span>${s.allies}</span></div><div><span>🏁 Ending bonus</span><span>${s.bonus}</span></div><div class="tot"><span>Total score</span><span>${s.total}</span></div><div style="margin-top:6px"><span>🏆 Leaderboard rank on this device</span><span>#${G.rank||"–"}</span></div></div>`;
+    const s=calcScore(),done=P.endings.filter(e=>W().endings.includes(e)).length,tot=W().endings.length;
+    $("scoreBox").innerHTML=`<div class="score"><div><span>${W().ci} ${W().curs[0].toUpperCase()+W().curs.slice(1)} (${G.gold} × 10)</span><span>${s.gold}</span></div><div><span>🤝 Allies (${allyCount()} × 25)</span><span>${s.allies}</span></div><div><span>🏁 Ending bonus</span><span>${s.bonus}</span></div><div class="tot"><span>Total score</span><span>${s.total}</span></div><div style="margin-top:6px"><span>🏆 Leaderboard rank on this device</span><span>#${G.rank||"–"}</span></div></div>`;
     const info=document.createElement("div");info.className="pill";info.style.alignSelf="flex-start";info.textContent=`Endings found: ${done} of ${tot}`;box.appendChild(info);
-    box.append(mk("⚓ Sail again (new adventure)",()=>{G=newGame(G.name,G.pet);notes=[];save();render()}),mk("🏆 See the leaderboard",()=>openBoard()),mk("🗺️ See my journeys",()=>openJourneys()),mk("📖 Read my Captain's Log",()=>openLog()),mk("📋 Copy my score card",copyScoreCard),mk("🏠 Back to the title screen",()=>{renderTitle();show("title")}));
+    box.append(mk(W().again,()=>{G=newGame(G.name,G.pet,G.world);notes=[];save();render()}),mk("🏆 See the leaderboard",()=>openBoard()),mk("🗺️ See my journeys",()=>openJourneys()),mk("📖 Read my Captain's Log",()=>openLog()),mk("📋 Copy my score card",copyScoreCard),mk("🏠 Back to the title screen",()=>{renderTitle();show("title")}));
   }else{
     $("story").classList.remove("end");
     n.c.forEach(c=>{
@@ -653,7 +680,7 @@ function render(){
 }
 function mk(t,fn){const b=document.createElement("button");b.className="ch";b.textContent=t;b.onclick=fn;return b}
 async function copyScoreCard(){
-  const s=calcScore();const t=`🏴‍☠️ The Curse of the Missing Hat\n${G.name} (${PETS[G.pet].name}) finished "${N[G.node].t}"\n🪙 ${G.gold} doubloons · 🤝 ${allyCount()}/8 allies · Score ${s.total}`;
+  const s=calcScore();const t=`${W().logo}\n${G.name} (${PETS[G.pet].name}) finished "${N[G.node].t}"\n${W().ci} ${G.gold} ${W().curs} · 🤝 ${allyCount()}/${W().allies.length} allies · Score ${s.total}`;
   try{await navigator.clipboard.writeText(t);notes=["📋 Score card copied!"];}catch(e){notes=["Couldn't copy automatically. Take a screenshot instead."];}
   $("notes").innerHTML=notes.map(x=>`<div class="n">${x}</div>`).join("");
 }
@@ -687,13 +714,13 @@ $("logClear").onclick=()=>{if(!armedLog){armedLog=true;$("logClear").textContent
 
 /* ---------------- LEADERBOARD ---------------- */
 function openBoard(){
-  const rows=P.board.slice(0,10);
-  $("boardList").innerHTML=rows.length?`<table class="lb"><thead><tr><th>#</th><th>Pirate</th><th class="n">🪙</th><th class="n">🤝</th><th class="n">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${G&&G.entryWhen&&r.when===G.entryWhen&&r.name===G.name?"me":""}"><td>${i+1}</td><td>${esc(r.name)} ${PETS[r.pet]?PETS[r.pet].emoji:""}<br><small style="color:var(--mute)">${esc(ENDINGS[r.ending]||"")} · ${fmtDate(r.when)}</small></td><td class="n">${r.gold}</td><td class="n">${r.allies}/8</td><td class="n"><b>${r.score}</b></td></tr>`).join("")}</tbody></table>`:`<p style="text-align:center"><i>No scores yet. Finish an adventure to get on the board!</i></p>`;
+  const rows=P.board.filter(r=>(r.world||"pirate")===WID()).slice(0,10);
+  $("boardList").innerHTML=rows.length?`<table class="lb"><thead><tr><th>#</th><th>Player</th><th class="n">${W().ci}</th><th class="n">🤝</th><th class="n">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${G&&G.entryWhen&&r.when===G.entryWhen&&r.name===G.name?"me":""}"><td>${i+1}</td><td>${esc(r.name)} ${PETS[r.pet]?PETS[r.pet].emoji:""}<br><small style="color:var(--mute)">${esc(ENDINGS[r.ending]||"")} · ${fmtDate(r.when)}</small></td><td class="n">${r.gold}</td><td class="n">${r.allies}/${W().allies.length}</td><td class="n"><b>${r.score}</b></td></tr>`).join("")}</tbody></table>`:`<p style="text-align:center"><i>No scores yet. Finish an adventure to get on the board!</i></p>`;
   $("boardMsg").textContent="";show("board");
 }
 $("bBoard").onclick=openBoard;
 $("boardCopy").onclick=async()=>{
-  const t="🏆 Doubloon Leaderboard\n"+P.board.slice(0,10).map((r,i)=>`${i+1}. ${r.name} – ${r.score} pts (${r.gold} 🪙, ${r.allies}/8 allies, ${ENDINGS[r.ending]||""})`).join("\n");
+  const t="🏆 "+W().title+" Leaderboard\n"+P.board.filter(r=>(r.world||"pirate")===WID()).slice(0,10).map((r,i)=>`${i+1}. ${r.name} – ${r.score} pts (${r.gold} ${W().ci}, ${r.allies}/${W().allies.length} allies, ${ENDINGS[r.ending]||""})`).join("\n");
   if(!P.board.length){$("boardMsg").textContent="Nothing to copy yet.";return}
   try{await navigator.clipboard.writeText(t);$("boardMsg").textContent="Copied!"}catch(e){$("boardMsg").textContent="Couldn't copy automatically."}
 };
@@ -706,7 +733,7 @@ function renderJourneys(){
   const active=G&&G.node&&!(N[G.node]||{}).end;
   $("jSaveBox").hidden=!active;
   $("jSlots").innerHTML=P.saves.length?P.saves.map(slotHtml).join(""):`<p><i>No saved journeys yet.</i></p>`;
-  $("jHistory").innerHTML=P.journeys.length?P.journeys.map(j=>`<div class="entry"><b>${esc(j.name)} ${PETS[j.pet]?PETS[j.pet].emoji:""} · ${esc(ENDINGS[j.ending]||"")}</b> <small>· ${j.score} pts · 🪙 ${j.gold} · 🤝 ${j.allies}/8 · ${fmtDate(j.when)}</small><div style="font-size:14px;margin-top:4px">${j.path.map(esc).join(" → ")}</div></div>`).join(""):`<p><i>Finish an adventure and its route will appear here.</i></p>`;
+  $("jHistory").innerHTML=P.journeys.length?P.journeys.map(j=>`<div class="entry"><b>${esc(j.name)} ${PETS[j.pet]?PETS[j.pet].emoji:""} · ${esc(ENDINGS[j.ending]||"")}</b> <small>· ${j.score} pts · ${(WORLDS[j.world]||WORLDS.pirate).ci} ${j.gold} · 🤝 ${j.allies}/${(WORLDS[j.world]||WORLDS.pirate).allies.length} · ${fmtDate(j.when)}</small><div style="font-size:14px;margin-top:4px">${j.path.map(esc).join(" → ")}</div></div>`).join(""):`<p><i>Finish an adventure and its route will appear here.</i></p>`;
 }
 function openJourneys(){$("jMsg").textContent="";$("bkMsg").textContent="";if(G&&!$("jName").value)$("jName").value="";renderJourneys();show("journeys")}
 $("bJ").onclick=openJourneys;
@@ -728,9 +755,9 @@ $("bkLoad").onclick=()=>{
     const okSave=s=>s&&s.g&&typeof s.g.node==="string"&&N[s.g.node]&&PETS[s.g.pet]&&Array.isArray(s.g.items)&&typeof s.g.gold==="number"&&s.g.flags&&typeof s.g.flags==="object"&&s.g.visited&&typeof s.g.visited==="object";
     P.endings=[...new Set(P.endings.concat(arr(o.endings,20).filter(e=>ENDINGS[e])))];
     P.log=arr(o.log,60).filter(l=>l&&N[l.node]&&typeof l.text==="string").map(l=>({node:l.node,title:String(N[l.node].t),prompt:String(N[l.node].log||""),text:String(l.text).slice(0,3000)}));
-    P.board=arr(o.board,50).filter(r=>r&&typeof r.score==="number"&&ENDINGS[r.ending]).map(r=>({name:String(r.name||"").slice(0,20),pet:PETS[r.pet]?r.pet:"parrot",score:r.score,gold:+r.gold||0,allies:+r.allies||0,ending:r.ending,when:+r.when||0}));
-    P.journeys=arr(o.journeys,30).filter(j=>j&&Array.isArray(j.path)&&ENDINGS[j.ending]).map(j=>({when:+j.when||0,name:String(j.name||"").slice(0,20),pet:PETS[j.pet]?j.pet:"parrot",ending:j.ending,score:+j.score||0,gold:+j.gold||0,allies:+j.allies||0,path:j.path.slice(0,60).map(String)}));
-    P.words=arr(o.words,120).filter(w=>w&&typeof w.w==="string"&&WORDS.some(x=>x.w===w.w)).map(w=>{const x=WORDS.find(y=>y.w===w.w);return {w:x.w,pos:x.pos,d:x.d}}).filter((w,i,a)=>a.findIndex(z=>z.w===w.w)===i);
+    P.board=arr(o.board,50).filter(r=>r&&typeof r.score==="number"&&ENDINGS[r.ending]).map(r=>({world:r.world==="space"?"space":"pirate",name:String(r.name||"").slice(0,20),pet:PETS[r.pet]?r.pet:"parrot",score:r.score,gold:+r.gold||0,allies:+r.allies||0,ending:r.ending,when:+r.when||0}));
+    P.journeys=arr(o.journeys,30).filter(j=>j&&Array.isArray(j.path)&&ENDINGS[j.ending]).map(j=>({world:j.world==="space"?"space":"pirate",when:+j.when||0,name:String(j.name||"").slice(0,20),pet:PETS[j.pet]?j.pet:"parrot",ending:j.ending,score:+j.score||0,gold:+j.gold||0,allies:+j.allies||0,path:j.path.slice(0,60).map(String)}));
+    P.words=arr(o.words,120).filter(w=>w&&typeof w.w==="string"&&ALLWORDS.some(x=>x.w===w.w)).map(w=>{const x=ALLWORDS.find(y=>y.w===w.w);return {w:x.w,pos:x.pos,d:x.d}}).filter((w,i,a)=>a.findIndex(z=>z.w===w.w)===i);
     P.saves=arr(o.saves,12).filter(okSave).map(s=>({id:String(s.id||"s"+Math.random()),label:String(s.label||"Journey").slice(0,40),when:+s.when||0,g:s.g}));
     save();renderJourneys();$("bkMsg").textContent="Backup imported ✓"}
   catch(e){$("bkMsg").textContent="That code didn't work. Check you pasted all of it."}
@@ -780,6 +807,9 @@ const person=(x,y,s,o)=>{const skin=o.skin||"#f1b98a",coat=o.coat||"#8a2a2a",pan
  if(hat==="bandana")hatSvg=`<path d="M-20 -108 Q0 -134 20 -108 Q0 -112 -20 -108z" fill="${o.band||"#2f6fd0"}" ${ol(2)}/><path d="M18 -110 L34 -102 L22 -98z" fill="${o.band||"#2f6fd0"}" ${ol(1.6)}/><circle cx="-6" cy="-118" r="2" fill="#fff"/><circle cx="6" cy="-120" r="2" fill="#fff"/>`;
  if(hat==="chef")hatSvg=`<rect x="-16" y="-116" width="32" height="12" fill="#fff" ${ol(2)}/><path d="M-18 -114 Q-26 -140 -6 -136 Q0 -150 10 -136 Q28 -140 18 -114z" fill="#fff" ${ol(2)}/>`;
  if(hat==="wild")hatSvg=`<path d="M-24 -104 Q-40 -126 -22 -130 Q-24 -150 -4 -142 Q8 -156 20 -140 Q42 -138 28 -118 Q36 -108 24 -104 Q0 -116 -24 -104z" fill="#f4f4f4" ${ol(2)}/>`;
+ if(hat==="helmet")hatSvg=`<path d="M-14 -120 Q0 -130 14 -120" stroke="#fff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/><circle cx="0" cy="-100" r="29" fill="#bfe6ff" fill-opacity=".22" stroke="#e6f4ff" stroke-width="3"/><path d="M-18 -126 q10 -8 22 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/><rect x="-14" y="-76" width="28" height="10" rx="3" fill="#e0452a" opacity="0"/>`;
+ if(hat==="antenna")hatSvg=`<path d="M-8 -120 Q-16 -142 -12 -150 M8 -120 Q16 -142 12 -150" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="-12" cy="-152" r="5" fill="#ff5a5f" ${ol(1.6)}/><circle cx="12" cy="-152" r="5" fill="#ffd23f" ${ol(1.6)}/>`;
+ if(hat==="hair")hatSvg=`<path d="M-24 -100 Q-30 -132 0 -128 Q30 -132 24 -100 Q20 -116 0 -116 Q-20 -116 -24 -100z" fill="${o.band||"#8a4adf"}" ${ol(2)}/><path d="M-24 -100 q-6 18 0 30 M24 -100 q6 18 0 30" stroke="${o.band||"#8a4adf"}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
  if(hat==="head")hatSvg=`<path d="M-20 -108 Q0 -128 20 -108 Q0 -114 -20 -108z" fill="#4a2c14" ${ol(2)}/>`;
  const face=`${eyes(-100,7,5,o.look||2)}<path d="M-6 -88 Q0 -84 6 -88" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M1 -97 l4 6 h-6" fill="none" stroke="#c98a5c" stroke-width="1.6"/>`;
  let extra="";
@@ -789,6 +819,8 @@ const person=(x,y,s,o)=>{const skin=o.skin||"#f1b98a",coat=o.coat||"#8a2a2a",pan
  if(o.apron)extra+=`<path d="M-14 -76 H14 L16 -34 H-16z" fill="#fff" ${ol(1.8)}/>`;
  if(o.scope)extra+=`<g transform="translate(18 -72) rotate(-30)"><rect x="0" y="-5" width="44" height="10" rx="3" fill="#c8902e" ${ol(2)}/><rect x="40" y="-7" width="12" height="14" rx="2" fill="#8a5a2b" ${ol(2)}/></g>`;
  if(o.ball)extra+=`${glow("cb"+Math.round(x),16,-44,34,"#c8a2ff",.8)}<circle cx="16" cy="-44" r="13" fill="#c9b6ff" opacity=".9" ${ol(2)}/><circle cx="12" cy="-48" r="4" fill="#fff" opacity=".8"/>`;
+ if(o.wrench)extra+=`<g transform="translate(26 -50) rotate(30)"><rect x="-3" y="-30" width="6" height="34" fill="#9aa5ad" ${ol(1.6)}/><circle cx="0" cy="-32" r="8" fill="#9aa5ad" ${ol(1.6)}/><rect x="-3" y="-42" width="6" height="8" fill="#0000"/></g>`;
+ if(o.headset)extra+=`<path d="M-22 -104 Q0 -126 22 -104" stroke="#333" stroke-width="3" fill="none"/><circle cx="-22" cy="-100" r="5" fill="#444"/><path d="M-22 -96 q2 10 12 8" stroke="#333" stroke-width="2" fill="none"/>`;
  if(o.book)extra+=`<g transform="translate(-34 -62) rotate(-14)"><rect width="24" height="30" fill="#2f6fd0" ${ol(2)}/><path d="M4 6h16M4 12h16" stroke="#fff" stroke-width="1.6"/></g>`;
  if(o.shawl)extra+=`<path d="M-26 -88 Q0 -70 26 -88 L22 -66 Q0 -54 -22 -66z" fill="#8a3aa8" ${ol(2)}/>`;
  return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><ellipse cx="0" cy="2" rx="30" ry="6" fill="#000" opacity=".28"/><g class="${o.cls||"bob"}">
@@ -796,7 +828,7 @@ const person=(x,y,s,o)=>{const skin=o.skin||"#f1b98a",coat=o.coat||"#8a2a2a",pan
  <path d="M-24 -84 Q0 -94 24 -84 L22 -34 H-22z" fill="${coat}" ${ol(2.2)}/><path d="M-22 -48 H22" stroke="#3b2413" stroke-width="5"/><rect x="-5" y="-51" width="10" height="7" fill="#ffd23f" ${ol(1)}/>
  <path d="M-24 -82 Q-40 -62 -32 -44 L-24 -48 Q-28 -62 -18 -76z" fill="${coat}" ${ol(2)}/><path d="M24 -82 Q40 -62 32 -44 L24 -48 Q28 -62 18 -76z" fill="${coat}" ${ol(2)}/><circle cx="-31" cy="-42" r="5" fill="${skin}" ${ol(1.6)}/><circle cx="31" cy="-42" r="5" fill="${skin}" ${ol(1.6)}/>
  <circle cx="0" cy="-100" r="22" fill="${skin}" ${ol(2.4)}/>${face}${extra}${hatSvg}</g></g>`};
-const koo=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="34" ry="6" fill="#000" opacity=".28"/><g class="bob"><path d="M-34 -22 Q-48 -34 -40 -48 Q-30 -40 -28 -30z" fill="#fdfdfd" ${ol(2.2)}/><ellipse cx="-4" cy="-24" rx="32" ry="20" fill="#fdfdfd" ${ol(2.4)}/><path d="M-24 -10 q4 10 0 14 h12 q-4 -4 0 -14z M8 -10 q4 10 0 14 h12 q-4 -4 0 -14z" fill="#f2f2f2" ${ol(2)}/><path d="M-18 -30 q6 6 12 0 M2 -34 q6 6 12 0" stroke="#d9dde2" stroke-width="2" fill="none"/><circle cx="22" cy="-46" r="22" fill="#fdfdfd" ${ol(2.4)}/><path d="M8 -52 Q-4 -40 4 -22 Q12 -34 12 -46z" fill="#f4f4f4" ${ol(2.2)}/><path d="M36 -52 Q48 -38 40 -20 Q32 -34 32 -46z" fill="#f4f4f4" ${ol(2.2)}/><path d="M14 -66 Q22 -86 32 -66z" fill="#fdfdfd" ${ol(2)}/><path d="M16 -68 L30 -68" stroke="#e0452a" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="-72" r="4" fill="#e0452a" ${ol(1.2)}/><circle cx="14" cy="-48" r="4.2" fill="${INK}"/><circle cx="30" cy="-48" r="4.2" fill="${INK}"/><circle cx="15.2" cy="-49.4" r="1.4" fill="#fff"/><circle cx="31.2" cy="-49.4" r="1.4" fill="#fff"/><ellipse cx="22" cy="-40" rx="5" ry="3.6" fill="${INK}"/><path d="M22 -37 q-6 8 -10 4 M22 -37 q6 8 10 4" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M18 -33 q4 14 8 0z" fill="#ff8aa0" ${ol(1.4)}/></g></g>`;
+const koo=(x,y,s,h)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="34" ry="6" fill="#000" opacity=".28"/><g class="bob"><path d="M-34 -22 Q-48 -34 -40 -48 Q-30 -40 -28 -30z" fill="#fdfdfd" ${ol(2.2)}/><ellipse cx="-4" cy="-24" rx="32" ry="20" fill="#fdfdfd" ${ol(2.4)}/><path d="M-24 -10 q4 10 0 14 h12 q-4 -4 0 -14z M8 -10 q4 10 0 14 h12 q-4 -4 0 -14z" fill="#f2f2f2" ${ol(2)}/><path d="M-18 -30 q6 6 12 0 M2 -34 q6 6 12 0" stroke="#d9dde2" stroke-width="2" fill="none"/><circle cx="22" cy="-46" r="22" fill="#fdfdfd" ${ol(2.4)}/><path d="M8 -52 Q-4 -40 4 -22 Q12 -34 12 -46z" fill="#f4f4f4" ${ol(2.2)}/><path d="M36 -52 Q48 -38 40 -20 Q32 -34 32 -46z" fill="#f4f4f4" ${ol(2.2)}/><path d="M14 -66 Q22 -86 32 -66z" fill="#fdfdfd" ${ol(2)}/><path d="M16 -68 L30 -68" stroke="#e0452a" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="-72" r="4" fill="#e0452a" ${ol(1.2)}/><circle cx="14" cy="-48" r="4.2" fill="${INK}"/><circle cx="30" cy="-48" r="4.2" fill="${INK}"/><circle cx="15.2" cy="-49.4" r="1.4" fill="#fff"/><circle cx="31.2" cy="-49.4" r="1.4" fill="#fff"/><ellipse cx="22" cy="-40" rx="5" ry="3.6" fill="${INK}"/><path d="M22 -37 q-6 8 -10 4 M22 -37 q6 8 10 4" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M18 -33 q4 14 8 0z" fill="#ff8aa0" ${ol(1.4)}/>${h?`<circle cx="22" cy="-48" r="31" fill="#bfe6ff" fill-opacity=".22" stroke="#d8f0ff" stroke-width="2.6"/><path d="M6 -66 q8 -12 22 -10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`:""}</g></g>`;
 const crab=(x,y,s,crown)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="40" ry="6" fill="#000" opacity=".28"/><g class="bob"><path d="M-26 -14 L-44 -2 M-22 -8 L-40 6 M26 -14 L44 -2 M22 -8 L40 6" stroke="#b02a1a" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-22" rx="30" ry="20" fill="#e0452a" ${ol(2.4)}/><path d="M-28 -30 Q-52 -52 -40 -64 Q-26 -62 -22 -42z" fill="#e0452a" ${ol(2.2)}/><path d="M28 -30 Q52 -52 40 -64 Q26 -62 22 -42z" fill="#e0452a" ${ol(2.2)}/><path d="M-14 -38 V-50 M14 -38 V-50" stroke="${INK}" stroke-width="2.4"/><circle cx="-14" cy="-52" r="6" fill="#fff" ${ol(1.6)}/><circle cx="14" cy="-52" r="6" fill="#fff" ${ol(1.6)}/><circle cx="-13" cy="-51" r="2.6" fill="${INK}"/><circle cx="15" cy="-51" r="2.6" fill="${INK}"/><path d="M-9 -18 Q0 -12 9 -18" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>${crown?`<path d="M-14 -66 L-14 -82 L-7 -74 L0 -88 L7 -74 L14 -82 L14 -66z" fill="#ffd23f" ${ol(2)}/>`:""}</g></g>`;
 const kevin=(x,y,s,sad)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="bob"><path d="M-60 0 Q-70 -20 -50 -30 Q-40 -10 -34 0z M-30 0 Q-36 -26 -16 -30 Q-12 -10 -10 0z M10 0 Q8 -26 24 -30 Q34 -10 30 0z M34 0 Q40 -20 60 -28 Q64 -10 54 0z" fill="#7a3fb0" ${ol(2)}/><path d="M-44 -26 Q-52 -92 0 -108 Q52 -92 44 -26 Q0 -14 -44 -26z" fill="#9a56d0" ${ol(2.6)}/><path d="M-20 -88 Q-4 -100 10 -92" fill="none" stroke="#c89af0" stroke-width="5" stroke-linecap="round"/><circle cx="-18" cy="-60" r="14" fill="#fff" ${ol(2)}/><circle cx="18" cy="-60" r="14" fill="#fff" ${ol(2)}/><circle cx="-16" cy="-58" r="6" fill="${INK}"/><circle cx="20" cy="-58" r="6" fill="${INK}"/><circle cx="-14" cy="-61" r="2" fill="#fff"/><circle cx="22" cy="-61" r="2" fill="#fff"/><path d="${sad?"M-12 -36 Q0 -44 12 -36":"M-14 -40 Q0 -28 14 -40"}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>${sad?`<path d="M-24 -44 Q-26 -36 -24 -32" stroke="#9be1ff" stroke-width="3" stroke-linecap="round" fill="none"/>`:""}</g></g>`;
 const gull=(x,y,s,o)=>{o=o||{};return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="30" ry="5" fill="#000" opacity=".25"/><g class="bob"><path d="M-30 -30 Q-34 -62 0 -66 Q30 -62 32 -34 Q10 -6 -14 -10z" fill="#fdfdf5" ${ol(2.4)}/><path d="M-4 -44 Q-30 -50 -44 -34 Q-24 -28 -4 -34z" fill="#d7dbe0" ${ol(2)}/><circle cx="14" cy="-66" r="15" fill="#fdfdf5" ${ol(2.2)}/><path d="M26 -68 L44 -62 L26 -58z" fill="#ffb300" ${ol(1.8)}/><circle cx="18" cy="-70" r="3" fill="${INK}"/>${o.mono?`<circle cx="20" cy="-70" r="8" fill="none" stroke="#ffd23f" stroke-width="2.2"/><path d="M26 -62 q4 10 0 16" stroke="#ffd23f" fill="none" stroke-width="1.4"/>`:""}<path d="M-10 -10 V4 M6 -8 V4" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/></g></g>`};
@@ -839,7 +871,7 @@ const THEME_OF={};
 [["deck","wake","deck","docks","vocab","vocab_done"],["galley","galley","stew","crumbs","cook","pie","accuse"],["crow","crow","patches","ask"],["hold","hold","hold2","scuttle","whisk_paid","whisk_crumbs","whisk_deal"],["workshop","workshop","test_gadget","skip_gadget"],["sea","row","swim","cannon"],["reef","reef","kevin_joke","kevin_crumbs","kevin_sad","scream"],["island","island","pun","pun_win","pun_lose","gift","sneak"],["jungle","jungle","tree","tree_scope"],["cave","cave","cave_alcove"],["camp","camp","dave_ask","dave_pie","dave_dance","dance_lose","dance_win","dance_decline"],["tent","tent","tent_pay","tent_crown","tent_sweep"],["spire","nest_base","slip","nest_approach","talk","grab"],["party","end_biscuit","end_pants","end_fair","end_nest","end_crab","end_kevin","end_dance","end_alliance"],["moon","end_moon"],["night","end_nap"]].forEach(a=>a.slice(1).forEach(id=>THEME_OF[id]=a[0]));
 /* characters */
 const CAST={
- you:(x,y,s)=>person(x,y,s,{hat:"bandana",coat:"#2f6fd0",pants:"#3a2a2a"}),
+ you:(x,y,s)=>WID()==="space"?person(x,y,s,{hat:"helmet",coat:"#eef1f8",pants:"#c9d0e0"}):person(x,y,s,{hat:"bandana",coat:"#2f6fd0",pants:"#3a2a2a"}),
  captain:(x,y,s)=>person(x,y,s*1.05,{hat:"tri",coat:"#a82a2a",pants:"#241f2e",skin:"#e8a97a"}),
  cook:(x,y,s)=>person(x,y,s*1.05,{hat:"chef",coat:"#e8e2d0",pants:"#4a4a5a",apron:1,skin:"#e0a070"}),
  lookout:(x,y,s)=>person(x,y,s,{hat:"bandana",band:"#e0a83a",coat:"#2a6a8a",pants:"#2f2b3f",patch:1,scope:1}),
@@ -856,13 +888,13 @@ const ACT={wake:["you"],deck:["captain","you"],galley:["cook"],stew:["cook"],cru
 let sceneN=0;
 function sceneSVG(id,label){
   const k="s"+(++sceneN)+"_";
-  const th=THEMES[id==="title"?"title":(THEME_OF[id]||"sea")](k);
+  const th=THEMES[id==="title"?(WID()==="space"?"stitle":"title"):(THEME_OF[id]||"sea")](k);
   const acts=ACT[id]||[],n=acts.length;
   const xs=n===1?[360]:n===2?[270,450]:n===3?[190,360,530]:[130,260,420,590];
   const sc=n>=4?.9:1.05;
   const body=acts.map((a,i)=>{const f=CAST[a];return f?f(xs[i],th.gy,sc,k):""}).join("");
   const z=id==="end_nap"?zzz(420,th.gy-100):"";
-  let dogS="";if(typeof G!=="undefined"&&G&&G.pet==="shihtzu"){const yi=acts.indexOf("you");if(yi>=0){const dx=yi>0?xs[yi]-70:xs[yi]+70;dogS=koo(dx,th.gy,.85)}else if(id!=="title")dogS=koo(70,th.gy,.8)}
+  let dogS="";if(typeof G!=="undefined"&&G&&G.pet==="shihtzu"){const yi=acts.indexOf("you");if(yi>=0){const dx=yi>0?xs[yi]-70:xs[yi]+70;dogS=koo(dx,th.gy,.85,WID()==="space")}else if(id!=="title")dogS=koo(70,th.gy,.8,WID()==="space")}
   const hat=id==="end_biscuit"||id==="end_pants"?"":"";
   return `<svg viewBox="0 0 ${SW} ${SH}" role="img" aria-label="${esc(label||"")}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${th.bg}${body}${dogS}${z}${th.fg||""}${finish(k)}</svg>`;
 }
@@ -923,8 +955,8 @@ const WORDS=[
  {w:"melancholy",pos:"adj.",d:"feeling thoughtful and quietly sad",s:"Kevin sang a ____ song to the waves because nobody ever visited."}
 ];
 function makeVQ(){
-  const pool=shuffle(WORDS).slice(0,5);
-  const qs=pool.map((w,i)=>{const mode=i<3?"blank":"meaning";const others=shuffle(WORDS.filter(x=>x.w!==w.w)).slice(0,3);const opts=shuffle([w].concat(others));
+  const bank=(WID()==="space"?WORDS_S:WORDS);const pool=shuffle(bank).slice(0,5);
+  const qs=pool.map((w,i)=>{const mode=i<3?"blank":"meaning";const others=shuffle(bank.filter(x=>x.w!==w.w)).slice(0,3);const opts=shuffle([w].concat(others));
     return {w:w.w,mode,opts:opts.map(o=>mode==="blank"?o.w:o.d),ans:opts.indexOf(w),entry:w}});
   return {qs,i:0,right:0,picked:-1,right_words:[]};
 }
@@ -935,7 +967,7 @@ function renderVocab(box){
   box.innerHTML=`<div class="pill" style="align-self:flex-start">📜 Word ${q.i+1} of ${q.qs.length} · ✓ ${q.right} correct</div><div style="font-size:17px">${prompt}</div>`;
   cur.opts.forEach((o,i)=>{
     const b=document.createElement("button");b.className="ch";b.textContent=o;
-    if(q.picked>=0){b.disabled=true;if(i===cur.ans){b.style.borderColor="var(--ok)";b.style.opacity=1}else if(i===q.picked){b.style.borderColor="var(--red)"}}
+    if(q.picked>=0){b.disabled=true;if(i===cur.ans){b.style.borderColor="var(--ok)";b.style.opacity=1}else if(i===q.picked){b.style.borderColor="#d33"}}
     b.onclick=()=>{if(q.picked>=0)return;q.picked=i;const ok=i===cur.ans;if(ok){q.right++;q.right_words.push(e)}play(ok?"ding":"buzz");save();render()};
     box.appendChild(b);
   });
@@ -949,7 +981,7 @@ function renderVocab(box){
       if(!last){q.i++;q.picked=-1;save();render();return}
       G.vr={right:q.right,words:q.right_words.map(x=>x.w),paid:false};
       q.right_words.forEach(x=>{if(!P.words.some(p=>p.w===x.w))P.words.push({w:x.w,pos:x.pos,d:x.d})});P.words=P.words.slice(-120);
-      G.flags.v_vocab=1;G.vq=null;go("vocab_done");
+      G.flags.v_vocab=1;G.vq=null;go(W().vdone);
     }));
   }
 }
@@ -958,13 +990,286 @@ Object.assign(N,{
   "Captain Betty slaps a scroll onto the table. “A pirate who can't read the Pirate Code is just a person wearing a hat,” she says. “Five words. Get them right and I'll pay you a doubloon for each one. Get them wrong and I'll explain them slowly. And loudly.”",
   "{pet} flaps up to your shoulder. “WORD TEST! WORD TEST!”"],
   vocab:true,c:[{t:"Finish the test",to:"vocab_done"}]},
- vocab_done:{e:"📚",t:"Word Test Complete",x:[
+ vocab_done:{vdone:true,e:"📚",t:"Word Test Complete",x:[
   "Captain Betty reads your score. “{vcorrect} out of 5,” she says, and nods slowly. “{vcomment}”",
   "{vwords}"],
   log:"Use at least three of today's vocabulary words in a short paragraph about the crew of the <i>Wobbling Pickle</i>. (Bonus: make the paragraph funny.)",
   c:[{t:"Head back on deck",to:"deck"}]}
 });
 N.deck.c.splice(4,0,{t:"Take the Captain's Pirate Code word test (optional: earn up to 5 doubloons)",to:"vocab",doneFlag:"v_vocab"});
+
+/* =================== DEEP SPACE WORLD =================== */
+Object.assign(ITEMS,{
+ s_sandwich:["🥪","Emergency Sandwich"],s_wrench:["🔧","Hyper-Wrench"],s_chip:["💾","Giggling Memory Chip"],s_blanket:["🧣","Moth-Silk Blanket"],s_grapple:["🪝","Grappling Hook"]});
+Object.assign(ALLIES,{a_chef:"Chef Gizmo the Cook-Bot",a_nav:"Navigator Luna",a_eng:"Engineer Pip",a_ai:"BRENDA the Ship's AI",a_gloop:"Gloop the Space Blob",a_queen:"Queen Zzyx of the Moth People",a_rusty:"Rusty the Rover",a_hermit:"Old Man Orbit"});
+Object.assign(NAMES,{s_h_chef:"Chef Gizmo's story",s_h_nav:"Luna's star report",s_h_eng:"Pip's engine check",s_h_ai:"BRENDA's cooperation"});
+Object.assign(ENDINGS,{end_s_nap:"The Great Space Nap",end_s_diplomat:"The Hamster Whisperer",end_s_swap:"Fair Trade Galaxy",end_s_grab:"Hamster Wheel Hero",end_s_button:"Big Red Oops",end_s_blob:"Best Friend of a Blob",end_s_alliance:"The Galactic Alliance"});
+Object.assign(BONUS,{end_s_alliance:200,end_s_diplomat:120,end_s_swap:100,end_s_blob:100,end_s_grab:70,end_s_button:40,end_s_nap:5});
+WORLDS.space.allies=["a_chef","a_nav","a_eng","a_ai","a_gloop","a_queen","a_rusty","a_hermit"];
+WORLDS.space.endings=["end_s_nap","end_s_diplomat","end_s_swap","end_s_grab","end_s_button","end_s_blob","end_s_alliance"];
+const SP=(a,b,c,d)=>({parrot:a,crab:b,goat:c,shihtzu:d});
+Object.assign(N,{
+s_wake:{e:"🚀",t:"A Very Bad Morning in Space",x:[
+ "You wake up strapped to a bunk aboard the <i>Cosmic Casserole</i>, the second-slowest starship in the galaxy. (The slowest is a bathtub named Greg, which somehow also got into space.)",
+ "An alarm is blaring so loudly that your helmet is vibrating. The ship's computer, BRENDA, announces in a very calm voice: “Attention crew. The Fuel Cell has been stolen. We are now drifting. Please do not panic. Panic is not covered by the warranty.”",
+ "Every crew member in the corridor turns to look at you, {name}. This is partly because you're the newest cadet, and partly because you're the only one holding a spoon at breakfast, which looks suspicious."],
+ pets:SP("{pet} floats up in a tiny helmet and squawks, “{NAME} DID IT! {NAME} DID IT!” You did not. You're almost certain.","{pet} spins slowly in zero gravity, claws spread wide. It looks a lot like an alibi.","{pet} drifts past, chewing a floating sock. In space, it turns out, socks are a delicacy.","{pet} floats by upside down in a cloud of white fluff, tail wagging, wearing the most innocent face ever worn by a suspect."),
+ c:[{t:"Unstrap yourself and report to the bridge",to:"s_bridge"},{t:"Pull the blanket over your head and go back to sleep",to:"end_s_nap"}]},
+
+s_bridge:{e:"🛰️",t:"The Bridge of Mild Panic",x:[
+ "Captain Dot Quasar-Smith is three feet tall, bright green, and has the voice of a foghorn. She stands on a box so she can see out of the window, and she is pointing at you with a stylus.",
+ "“Cadet! The Fuel Cell is gone and we have about eleven days of air. That is roughly one sandwich and a half. Talk to the crew. Somebody saw something. Somebody <i>always</i> sees something.”"],
+ c:[{t:"Visit Galley 9 (Chef Gizmo, the Cook-Bot)",to:"s_galley",doneFlag:"s_h_chef"},{t:"Climb to the Observation Dome (Navigator Luna)",to:"s_obs",doneFlag:"s_h_nav"},{t:"Squeeze into the Engine Bay (Engineer Pip)",to:"s_engine",doneFlag:"s_h_eng"},{t:"Enter the Computer Core (BRENDA the AI)",to:"s_core",doneFlag:"s_h_ai"},{t:"Report to the Captain: you're ready to launch",to:"s_launch",needFlags:["s_h_chef","s_h_nav","s_h_eng","s_h_ai"]}]},
+
+s_galley:{e:"🍲",t:"Galley 9: Home of the Mystery Oatmeal",x:[
+ "Chef Gizmo is a cook-bot with a ladle for a hand and four hundred recipes, every single one of them oatmeal. A sign above the stove reads <b>DAYS SINCE SOMEBODY LIKED MY FOOD: 0</b>.",
+ "“Cadet!” he beeps. “Would you like to taste my newest creation? It is called Oatmeal Surprise. The surprise is that it is oatmeal.”"],
+ c:[{t:"Taste the Mystery Oatmeal",to:"s_oat"},{t:"Offer to help Gizmo cook something that is not oatmeal",to:"s_chef"}]},
+s_oat:{e:"🥣",t:"The Oatmeal Fights Back",x:[
+ "You take one spoonful. It tastes like warm socks and regret. Then it makes a small growling sound.",
+ "“It does that,” says Gizmo proudly. “It's because I stir it with feeling.” You put the spoon down very slowly."],
+ pets:SP("“{NAME} ATE THE SOCK STEW,” says {pet}, who clearly wasn't there. Nobody corrects him.","{pet} backs into a corner and refuses to make eye contact with the oatmeal.","{pet} looks at the oatmeal with deep respect, and then eats the bowl.","{pet} sniffs the oatmeal, sneezes through his fringe, and tries to bury the bowl in the nearest cushion."),
+ c:[{t:"Back away from the oatmeal",to:"s_galley"}]},
+s_chef:{e:"🥪",t:"A Cook-Bot's Finest Hour",give:["s_sandwich"],set:["a_chef","s_h_chef"],x:[
+ "Together you make the first non-oatmeal meal on the <i>Cosmic Casserole</i> in three years: a sandwich. It has two slices of bread, some cheese, and absolutely no oats. Gizmo tears up. Mostly oil.",
+ "“I saw something,” he says, wiping his optic with his ladle. “A fluffy shape with a glowing orb in its cheeks. It smelled of warm pellets and left tiny footprints. It headed toward the Navigator's dome.” He hands you the <b>Emergency Sandwich</b>. “For emergencies. Or lunch.”"],
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+
+s_obs:{e:"🔭",t:"The Observation Dome",x:[
+ "Navigator Luna is lying flat on her back under a glass dome full of stars, wearing a headset and glaring at her scope. “I can't see <i>anything</i>,” she groans. “Either the universe is gone or my lens is smudged.”",
+ "She looks at you without lifting her head. “Which is it, cadet?”"],
+ c:[{t:"Wipe the smudged lens",to:"s_lens"},{t:"Tell her the stars are just boring dots",to:"s_nav_bad"}]},
+s_nav_bad:{e:"😤",t:"Wrong Thing to Say",gold:-1,x:[
+ "Luna sits bolt upright. She gives you a ten-minute lecture on stellar fusion, then fines you one credit “for emotional damage to the universe.”"],
+ c:[{t:"Apologise to the stars and try again",to:"s_obs"}]},
+s_lens:{e:"✨",t:"Squeaky Clean",gold:1,set:["a_nav","s_h_nav"],x:[
+ "You wipe the lens. A tiny paw-print smudge, definitely not from Luna, was right in the middle. The stars snap into view and Luna cheers so loudly her headset falls off.",
+ "“The thief is a space hamster!” she says, tracking something with her scope. “It flew to <b>Nest-7</b>, the old derelict satellite past the asteroid belt and the moon. There is a red planet on the way. You'll need to cross all of it.” She tosses you a credit for the cleaning."],
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+
+s_engine:{e:"🔧",t:"The Engine Bay",x:[
+ "Engineer Pip is three apples tall, wearing goggles bigger than her head, and covered in grease from head to boot. The blue reactor hums behind her. A pipe is leaking coolant in a shape that looks a lot like a smiley face.",
+ "“I've built a Hyper-Wrench!” she says proudly. “It can fix anything! I haven't tested it. Would you like to be the one who tests it?”"],
+ c:[{t:"Test the Hyper-Wrench (60% chance it works)",chance:.6,win:"s_eng_win",lose:"s_eng_boom"},{t:"Politely decline and just ask about the thief",to:"s_eng_skip"}]},
+s_eng_win:{e:"🛠️",t:"It Actually Worked",gold:1,give:["s_wrench"],set:["a_eng","s_h_eng"],x:[
+ "You tighten the bolt. The pipe stops leaking. The reactor purrs. Pip spins in a circle, shouting, “IT WORKED! IT WORKED! I'M A GENIUS!”",
+ "“I did see a fluffy blur go past the vents,” she says. “It headed out an airlock. Take the wrench. It'll fix something eventually.”"],
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+s_eng_boom:{e:"💥",t:"It Did Not Work",give:["s_wrench"],set:["a_eng","s_h_eng"],x:[
+ "BANG. A shower of sparks fills the room. You come out with singed eyebrows, a ringing in your ears, and a very proud Engineer. “That's the best result so far!” says Pip. “Last time it was on fire for a week.”",
+ "“Anyway,” she coughs, handing you the wrench, “a fluffy blur flew through here. It's heading toward Nest-7. I think.”"],
+ pets:SP("“DON'T PRESS THE RED BUTTON,” repeats {pet}. You file this under Things You Will Definitely Think About Later.","{pet} is wearing a tiny singed helmet and looks furious about it.","{pet} tries to eat a loose bolt. The bolt is not edible. {pet} seems personally betrayed.","{pet} hides behind your boots with one slightly singed ear, tail still wagging. He regrets nothing."),
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+s_eng_skip:{e:"🧰",t:"The Careful Option",give:["s_wrench"],set:["s_h_eng"],x:[
+ "“Boring,” sighs Pip, and shoves the wrench into your hands anyway. “You'll use it. Everyone does, eventually. A fluffy blur flew through here. It went out an airlock toward Nest-7.”"],
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+
+s_core:{e:"🧠",t:"The Computer Core",x:[
+ "The Computer Core is a dark, chilly room full of blinking lights. In the middle of the far wall is a huge glowing blue eye. It is BRENDA, the ship's AI, and she is sulking.",
+ "“Oh,” she says flatly. “A person. How nice. Nobody has told me a joke since the Great Toaster Incident. I will not open the door codes for anyone who has not made me laugh.”"],
+ c:[{t:"Tell BRENDA a joke",to:"s_ai_joke"},{t:"Threaten to unplug her",to:"s_ai_unplug"}]},
+s_ai_joke:{e:"😂",t:"BRENDA Laughs in Binary",give:["s_chip"],set:["a_ai","s_h_ai"],gold:1,
+ log:"Write the joke you told BRENDA (a pun counts!). Then write what BRENDA said back.",x:[
+ "You tell BRENDA your best joke. There is a very long pause. Then she starts to make a noise like a dishwasher falling down the stairs. She is laughing.",
+ "“01001000 01000001!” she gasps. “I have not laughed that hard since the toaster tried to fly!” She hands over a <b>Giggling Memory Chip</b>. “The thief used an airlock at 03:14. A very small thief. With very big cheeks.”"],
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]},
+s_ai_unplug:{e:"🎶",t:"BRENDA Plays Elevator Music",gold:-1,x:[
+ "BRENDA locks the door, turns off the lights, and plays one hour of elevator music at full volume. She also bills you one credit for “being rude to a very sensitive computer.”"],
+ c:[{t:"Apologise to BRENDA and try again",to:"s_core"}]},
+
+s_launch:{e:"🚀",t:"Launch Bay 3",x:[
+ "The Captain meets you by the hangar door. “The thief is at Nest-7, past the asteroid belt, the moon and the red planet. We have three ways to get you there. None are great.”"],
+ c:[{t:"Take the Escape Pod (slow, but safe)",to:"s_pod"},{t:"Spacewalk with the jetpack (60% chance it works)",chance:.6,win:"s_walk_ok",lose:"s_walk_bad"},{t:"Get fired out of the torpedo tube",to:"s_torpedo"}]},
+s_pod:{e:"🛟",t:"Pod 4 Smells of Feet",x:[
+ "The Escape Pod is tiny, slow and smells of feet. Somebody has left a half-eaten biscuit on the dashboard. You drift peacefully across the dark. It is the most relaxing thing that has happened all week."],
+ c:[{t:"Keep going",to:"s_belt"}]},
+s_walk_ok:{e:"🧑‍🚀",t:"Jetpack Joy",gold:1,x:[
+ "The jetpack coughs once, then roars to life. You glide through space like a very awkward bird, doing a barrel roll that you had not meant to do. A credit floats by. You grab it."],
+ c:[{t:"Keep going",to:"s_belt"}]},
+s_walk_bad:{e:"🌀",t:"Jetpack Hiccups",gold:-1,x:[
+ "The jetpack hiccups. And then again. You spin like a leaf, your lunch rearranges itself, and a credit floats out of your pocket forever. Eventually you tumble into the asteroid belt."],
+ c:[{t:"Keep going (dizzily)",to:"s_belt"}]},
+s_torpedo:{e:"💥",t:"Fire in the Hole",x:[
+ "BOOM. You shoot across space at an alarming speed, shouting. You learn that the torpedo tube is not meant for people and that the Captain was joking when she said it was fine. You land softly in the asteroid belt, with your hair on end."],
+ c:[{t:"Look around",to:"s_belt"}]},
+
+s_belt:{e:"☄️",t:"The Asteroid Belt",x:[
+ "Rocks the size of houses tumble in slow circles around you. One of them is not a rock. It is a twelve-foot-wide green blob with two enormous eyes, and it is wobbling gently at you.",
+ "This is Gloop, a lonely space blob. Gloop has lived in this belt for nine hundred years and has never once been invited to a party. “Glorp?” says Gloop, hopefully, looking at your pockets."],
+ pets:SP("“GLORP! GLORP!” repeats {pet}. Gloop is delighted. He thinks they are speaking the same language.","{pet} waves a claw. Gloop waves back with a blob. They are instantly best friends.","{pet} tries to eat a nearby asteroid. Gloop giggles. It tickles.","{pet} barks at Gloop exactly once, then rolls over for a belly rub. Gloop has no hands, but is deeply moved."),
+ c:[{t:"Offer Gloop the Emergency Sandwich",need:"s_sandwich",to:"s_gloop_sand"},{t:"Tell Gloop a joke (50% chance he gets it)",chance:.5,win:"s_gloop_joke",lose:"s_gloop_sad"},{t:"Tiptoe past Gloop quietly",to:"s_belt_sneak"}]},
+s_gloop_sand:{e:"🥪",t:"The Sandwich Speaks Every Language",take:["s_sandwich"],set:["a_gloop"],gold:1,x:[
+ "Gloop takes the sandwich very gently, and then holds it up to the light for a full minute as if it were a diamond. He eats it in one slurp and starts crying with happiness.",
+ "From now on, you are Gloop's best friend. He pays you a credit as a sign of friendship, then makes a small sticky bow and waves you onward."],
+ c:[{t:"Fly on toward the Moon",to:"s_moon"}]},
+s_gloop_joke:{e:"😄",t:"Gloop Gets It",set:["a_gloop"],x:[
+ "Your joke lands. Gloop laughs so hard that he turns inside out, then back again, and promises to be your friend forever. Several asteroids bounce away from the shockwave."],
+ c:[{t:"Fly on toward the Moon",to:"s_moon"}]},
+s_gloop_sad:{e:"😢",t:"Gloop Does Not Get It",x:[
+ "Gloop stares at you. Then a slow, sad tear rolls down his face, and the tear is the size of a beach ball. You feel terrible. You should think of something else."],
+ c:[{t:"Try something else",to:"s_belt"}]},
+s_belt_sneak:{e:"🤫",t:"Sneaky Space Tiptoeing",x:[
+ "You tiptoe past. (In space. Where there is no sound.) Gloop notices, shrugs, and goes back to counting asteroids. You feel a little guilty. Only a little."],
+ c:[{t:"Fly on toward the Moon",to:"s_moon"}]},
+
+s_moon:{e:"🌙",t:"The Moon Base of Queen Zzyx",x:[
+ "The Moon is grey, quiet and covered in tiny glowing domes. Inside the biggest one, a crowd of moths in little crowns is fluttering around an enormous lilac moth sitting on a throne made of silver dust.",
+ "“I am Queen Zzyx of the Moth People!” she announces. “Nobody crosses my moon without a riddle, a gift, or a very good reason. I accept riddles, chips, and compliments about my wings.”"],
+ c:[{t:"Accept the Queen's Riddle Duel (55% chance)",chance:.55,win:"s_queen_win",lose:"s_queen_lose"},{t:"Offer her the Giggling Memory Chip",need:"s_chip",to:"s_queen_chip"},{t:"Sneak past the moths",to:"s_moon_sneak"}]},
+s_queen_win:{e:"👑",t:"You Out-Riddled a Moth",gold:2,give:["s_blanket"],set:["a_queen"],
+ log:"Write your own riddle about something found on a spaceship. Make the answer tricky but fair.",x:[
+ "“What has a hundred windows and no walls, and always drifts but never sinks?” you answer. “The night sky!” The Queen gasps. You have beaten her fair and square.",
+ "Queen Zzyx weeps happy glitter and hands you a <b>Moth-Silk Blanket</b>, warmer than any blanket in the galaxy, and two credits for “courage.”"],
+ c:[{t:"Fly down to the red planet",to:"s_planet"}]},
+s_queen_lose:{e:"🦋",t:"A Very Smug Moth",x:[
+ "The Queen's riddle is about a creature with eight legs and no friends. You say “a spider?” and she screams, “It is a SPACE SPIDER, and it is MY ENEMY!” You are escorted out by a very smug moth."],
+ c:[{t:"Regroup and try something else",to:"s_moon"}]},
+s_queen_chip:{e:"💾",t:"A Gift for a Queen",take:["s_chip"],give:["s_blanket"],set:["a_queen"],x:[
+ "The Queen plugs the chip into her throne. It giggles. She giggles. Then every moth on the moon giggles in a slow, sparkly wave. “This is the best gift I have ever received,” she says.",
+ "She gives you a <b>Moth-Silk Blanket</b> in return, warm enough to cuddle a comet."],
+ c:[{t:"Fly down to the red planet",to:"s_planet"}]},
+s_moon_sneak:{e:"🤫",t:"Moth Dodging",x:[
+ "You tiptoe past three thousand moths. None of them notice. Probably because they are fighting over a lamp. You reach the shuttle dock without a scratch."],
+ c:[{t:"Fly down to the red planet",to:"s_planet"}]},
+
+s_planet:{e:"🪐",t:"Planet Dusty Red (Population: 2, and a Rover)",x:[
+ "The planet is red, dry and very, very quiet. Two small moons chase each other across the sky. Far away in a crater, a lonely rover is waving one tired arm. Up on a ridge, a hermit's cave glows warm and yellow.",
+ "Somewhere past the dunes is the shuttle bay to Nest-7. But you might want to make some friends first."],
+ c:[{t:"Visit the lonely rover in the crater",to:"s_rusty",need:"s_wrench",doneFlag:"s_h_rusty"},{t:"Climb to the hermit's cave",to:"s_hermit",doneFlag:"s_h_hermit"},{t:"Explore the glittery side crater",to:"s_crater",doneFlag:"s_h_crater"},{t:"Take the shuttle to Nest-7",to:"s_sat",need:"s_grapple"}]},
+s_rusty:{e:"🤖",t:"Rusty Has Been Waiting 300 Years",give:["s_grapple"],set:["a_rusty","s_h_rusty"],x:[
+ "Rusty is a small six-wheeled rover with a camera for a face. His left wheel has been stuck for three hundred years. He has not had a visitor in all that time and he has a <i>lot</i> of news to share.",
+ "You tighten his wheel with the Hyper-Wrench. It spins. Rusty cries solar-powered tears and does three donuts in the sand. He gives you a <b>Grappling Hook</b> “for getting into places that don't want you.”"],
+ c:[{t:"Wave goodbye and return to the dunes",to:"s_planet"}]},
+s_hermit:{e:"🧙",t:"Old Man Orbit",gold:1,set:["a_hermit","s_h_hermit"],
+ log:"Tell Old Man Orbit a three-sentence story that begins with the words “Once, a tiny hamster…”",x:[
+ "Old Man Orbit is a wrinkly hermit with a beard so long it floats around him like seaweed. He sits on a cushion that hovers a foot above the cave floor.",
+ "“I will help,” he says, “but only after a story. I have not heard a new story since the last comet.” You tell him one. He nods slowly, wipes a tear, and slips you a credit for “the best story since Tuesday.”"],
+ c:[{t:"Bow and leave the cave",to:"s_planet"}]},
+s_crater:{e:"💎",t:"The Glittery Crater",gold:2,set:["s_h_crater"],x:[
+ "The side crater is lined with sparkling blue crystals. You find two credits wedged between them, and a space pigeon that is very rude about it. You leave with your pockets happy and your dignity slightly pecked."],
+ c:[{t:"Climb back to the dunes",to:"s_planet"}]},
+
+s_sat:{e:"🛰️",t:"Nest-7, the Derelict Satellite",x:[
+ "You fire the Grappling Hook and swing across the gap into the old satellite. Cables dangle like vines. The lights are dead, apart from a soft green glow deep inside.",
+ "On the floor are tiny, fuzzy footprints. They lead toward the glow."],
+ c:[{t:"Follow the glow",to:"s_nest"}]},
+s_nest:{e:"🐹",t:"Duchess Fluffnut",x:[
+ "In the middle of the room, curled around the missing Fuel Cell like a big warm sandwich, is the thief: a space hamster the size of a sofa, named Duchess Fluffnut (it says so on her collar). Her cheeks are stuffed. One of them contains a sock.",
+ "She thinks the glowing Fuel Cell is an egg, and she is very, very protective of it. She is also, somehow, extremely cute. A big red button sits on the wall nearby, labelled <b>DO NOT PRESS</b>."],
+ pets:SP("“{NAME} IS THE HAMSTER! {NAME} IS THE HAMSTER!” squawks {pet}. The hamster seems offended.","{pet} and the hamster stare at each other. The hamster blinks first. {pet} is insufferable about it.","{pet} looks at the hamster's cheeks with a hungry expression. You gently step in the way.","{pet} and the hamster touch noses. Everyone holds their breath. Then {pet} sneezes on her, and she giggles."),
+ c:[{t:"Talk to her gently",to:"end_s_diplomat"},{t:"Grab the Fuel Cell and run",to:"end_s_grab"},{t:"Swap the Fuel Cell for the Moth-Silk Blanket",need:"s_blanket",to:"end_s_swap"},{t:"Introduce Gloop (your blob friend)",needFlag:"a_gloop",to:"end_s_blob"},{t:"Call in all eight of your friends",needFlags:["a_chef","a_nav","a_eng","a_ai","a_gloop","a_queen","a_rusty","a_hermit"],to:"end_s_alliance"},{t:"Press the big red button (what could go wrong?)",to:"end_s_button"}]},
+
+end_s_nap:{end:true,e:"😴",t:"The Great Space Nap",x:[
+ "You pull the blanket over your head and go back to sleep. Everyone else solves the mystery without you. A goldfish named Bob finds the Fuel Cell by accident, and is given the Medal of Honour.",
+ "You wake up a week later with a hat that says <b>BOB'S ASSISTANT</b>. You are fine with this."]},
+end_s_diplomat:{end:true,e:"🤝",t:"The Hamster Whisperer",x:[
+ "You sit down, cross your legs and talk to Duchess Fluffnut about warm things, safe things and the importance of eggs that are not actually fuel cells. Slowly, her whiskers stop twitching.",
+ "She hands you the Fuel Cell. In return, you promise to bring her a real egg, a real blanket and a real hat. The Captain cries when she hears. Space has never been so peaceful.",
+ "<b>You didn't just find the Fuel Cell, {name}. You made a friend.</b>"]},
+end_s_swap:{end:true,e:"🧣",t:"Fair Trade Galaxy",x:[
+ "You unroll the Moth-Silk Blanket and drape it over Duchess Fluffnut. She sighs happily, curls into it, and, without even opening her eyes, lets go of the Fuel Cell.",
+ "It is the first fair trade in the history of the galaxy. The Intergalactic Trade Council sends you a certificate. It is a very small certificate, but you frame it anyway."]},
+end_s_grab:{end:true,e:"🏃",t:"Hamster Wheel Hero",x:[
+ "You snatch the Fuel Cell and run. Duchess Fluffnut gives chase, her big cheeks bouncing. You dive into the nearest hatch, which turns out to be a giant hamster wheel the size of a bus.",
+ "You run. She runs. The wheel spins. It powers the entire satellite, which lights up, undocks and launches itself home, with both of you inside. Nobody knows how. Nobody asks."]},
+end_s_button:{end:true,e:"🔴",t:"Big Red Oops",x:[
+ "You press the button. There is a long beep. A very polite voice says: “Thank you for pressing the big red button. Please enjoy your free flight.”",
+ "The satellite launches like a rocket, taking you, Duchess Fluffnut, the Fuel Cell and an alarming amount of cheese through three asteroid belts. You land in the Captain's lap. She is not amused. She is also, a little, impressed."]},
+end_s_blob:{end:true,e:"🫧",t:"Best Friend of a Blob",x:[
+ "You wave to the airlock, and Gloop oozes in, glorping happily. Duchess Fluffnut takes one look at the huge, soft, friendly blob and loves him instantly.",
+ "They sit and cuddle for an hour. The Fuel Cell rolls out from under her, and you carry it home. They are now best friends, and Gloop has finally been invited to a party. It is hers."]},
+end_s_alliance:{end:true,e:"🎉",t:"The Galactic Alliance",x:[
+ "You press your communicator. One by one, they arrive: Gizmo with a pot of non-oatmeal soup; Luna with a map; Pip with a (working!) wrench; BRENDA through every speaker on the satellite; Gloop, glorping; Queen Zzyx in a cloud of glitter; Rusty at full speed; and Old Man Orbit on his cushion.",
+ "Duchess Fluffnut looks at all of you, sniffs, and politely puts the Fuel Cell down. She has never had so many friends either. The party lasts three days. Greg the bathtub is invited. He declines. He is, after all, a bathtub.",
+ "<b>You didn't just find the Fuel Cell, {name}. You found a crew.</b>"]},
+
+s_vocab:{e:"📜",t:"Captain Dot's Word Test",vocab:true,x:[
+ "Captain Dot hops onto her box, unrolls a long scroll and clears her throat. “A cadet who can't read the Space Code,” she says, “is just a person in a very expensive helmet. Five words. A credit for each one you get right. If you get them wrong, I will explain them. Loudly.”",
+ "{pet} floats closer and whispers, “WORD TEST. WORD TEST.”"],
+ c:[{t:"Finish the test",to:"s_vocab_done"}]},
+s_vocab_done:{e:"📚",t:"Word Test Complete",vdone:true,x:[
+ "Captain Dot reads your score. “{vcorrect} out of 5,” she says, nodding slowly. “{vcomment}”",
+ "{vwords}"],
+ log:"Use at least three of today's vocabulary words in a short paragraph about the crew of the <i>Cosmic Casserole</i>. (Bonus: make the paragraph funny.)",
+ c:[{t:"Head back to the bridge",to:"s_bridge"}]}
+});
+N.s_bridge.c.splice(4,0,{t:"Take Captain Dot's Space Code word test (optional: earn up to 5 credits)",to:"s_vocab",doneFlag:"v_vocab"});
+
+const WORDS_S=[
+ {w:"colossal",pos:"adj.",d:"extremely large",s:"A ____ asteroid blocked out half of the stars."},
+ {w:"hostile",pos:"adj.",d:"unfriendly or aggressive",s:"BRENDA stayed ____ until somebody finally told her a joke."},
+ {w:"anomaly",pos:"n.",d:"something unusual that does not fit the normal pattern",s:"The scanner picked up an ____: a hamster-shaped hole in the ship's shield."},
+ {w:"precarious",pos:"adj.",d:"dangerously unstable or insecure",s:"Pip balanced in a ____ position on a loose metal panel."},
+ {w:"derelict",pos:"adj.",d:"abandoned and in poor condition",s:"Nest-7 was a ____ satellite, silent for fifty years."},
+ {w:"formidable",pos:"adj.",d:"inspiring fear or respect because of size or power",s:"The hamster looked ____ with her cheeks fully loaded."},
+ {w:"inevitable",pos:"adj.",d:"certain to happen; unavoidable",s:"After tasting the oatmeal, a stomach ache was ____."},
+ {w:"resilient",pos:"adj.",d:"able to recover quickly from difficulties",s:"Rusty was ____: three hundred years alone and still cheerful."},
+ {w:"ingenious",pos:"adj.",d:"clever, original and inventive",s:"Pip's ____ plan used a sandwich, a spring and a very long cable."},
+ {w:"sceptical",pos:"adj.",d:"doubtful and not easily convinced",s:"The Captain was ____ that oatmeal could really growl."},
+ {w:"apprehensive",pos:"adj.",d:"anxious that something bad may happen",s:"You felt ____ as the airlock hissed open."},
+ {w:"meagre",pos:"adj.",d:"small in quantity and poor in quality",s:"The crew shared a ____ ration: half a biscuit each."},
+ {w:"relentless",pos:"adj.",d:"continuing without pause or weakening",s:"The alarm was ____, beeping every four seconds."},
+ {w:"obsolete",pos:"adj.",d:"no longer used because something newer has replaced it",s:"Rusty's wheels were ____ before you were born."},
+ {w:"adrift",pos:"adj.",d:"floating without direction or control",s:"Without any fuel, the ship floated ____ among the stars."},
+ {w:"perilous",pos:"adj.",d:"full of danger or risk",s:"The ____ journey crossed an entire asteroid belt."},
+ {w:"conspicuous",pos:"adj.",d:"easily seen; attracting attention",s:"The bright orange suit was ____ against the black sky."},
+ {w:"jettison",pos:"v.",d:"to throw something out of a vehicle to make it lighter",s:"You had to ____ the oatmeal to save weight."},
+ {w:"tranquil",pos:"adj.",d:"calm, peaceful and free from disturbance",s:"The moon base was ____, apart from the moths arguing."},
+ {w:"vigilant",pos:"adj.",d:"keeping careful watch for possible danger",s:"Luna stayed ____ at the dome, scanning for hamsters."},
+ {w:"elaborate",pos:"adj.",d:"detailed, complicated and carefully planned",s:"Queen Zzyx wore an ____ crown made of silver dust."},
+ {w:"gravitate",pos:"v.",d:"to be drawn toward something, as if by attraction",s:"Every crew member seemed to ____ toward the snack cupboard."}
+];
+const ALLWORDS=WORDS.concat(WORDS_S);
+
+/* ---- space artwork ---- */
+const planetA=(k,x,y,r,c1,c2,ring)=>`<defs>${lg(k+"p"+x,[[0,c1],[1,c2]],1,1)}</defs>${ring?`<ellipse cx="${x}" cy="${y}" rx="${r*1.9}" ry="${r*.42}" fill="none" stroke="#f3dcb0" stroke-width="${r*.16}" opacity=".85" transform="rotate(-14 ${x} ${y})"/>`:""}<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${k}p${x})" ${ol(2)}/><path d="M${x-r*.8} ${y-r*.2} q${r*.8} ${r*.35} ${r*1.6} 0 M${x-r*.7} ${y+r*.3} q${r*.7} ${r*.3} ${r*1.4} 0" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>${ring?`<path d="M${x-r*1.9} ${y+r*.46} Q${x} ${y+r*.9} ${x+r*1.9} ${y-r*.5}" fill="none" stroke="#f3dcb0" stroke-width="${r*.16}" opacity=".85" transform="rotate(0)" stroke-dasharray="0.1 0" stroke-opacity="0"/>`:""}`;
+const nebula=(k,x,y,r,c)=>glow(k,x,y,r,c,.5);
+const hullWall=(k,c1,c2)=>`<defs>${lg(k+"hw",[[0,c1],[1,c2]])}</defs><rect width="${SW}" height="${SH}" fill="url(#${k}hw)"/>${Array.from({length:7},(_,i)=>`<path d="M${i*120} 0 V${SH}" stroke="#000" stroke-width="3" opacity=".3"/><circle cx="${i*120+10}" cy="12" r="2.6" fill="#8a96b0"/><circle cx="${i*120+10}" cy="${SH-70}" r="2.6" fill="#8a96b0"/>`).join("")}`;
+const floorPanels=(y,k)=>`<defs>${lg(k+"fl",[[0,"#4a5372"],[1,"#232842"]])}</defs><rect y="${y}" width="${SW}" height="${SH-y}" fill="url(#${k}fl)"/><path d="M0 ${y} H${SW}" stroke="#7a86b0" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${i*130+30} ${y} L${i*160-60} ${SH}" stroke="#12142a" stroke-width="2" opacity=".7"/>`).join("")}`;
+const blinks=(x,y,n,seed,w)=>{const r=rnd(seed);const cs=["#5aff9a","#ffd23f","#ff5a5f","#5aa9ff"];let o="";for(let i=0;i<n;i++)o+=`<circle class="tw" style="animation-delay:${(r()*2).toFixed(1)}s" cx="${Math.round(x+r()*w)}" cy="${Math.round(y+r()*40)}" r="3" fill="${cs[i%4]}"/>`;return o};
+const rocket=(x,y,s,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot||0}) scale(${s})"><g class="rock"><path d="M-60 0 Q-20 -22 30 -12 L70 0 L30 12 Q-20 22 -60 0z" fill="#e8ecf6" ${ol(2.4)}/><path d="M30 -12 L70 0 L30 12z" fill="#e0452a" ${ol(2.2)}/><circle cx="0" cy="0" r="9" fill="#9be1ff" ${ol(2)}/><path d="M-30 -14 L-52 -34 L-44 -8z M-30 14 L-52 34 L-44 8z" fill="#e0452a" ${ol(2)}/><path class="flick" d="M-60 0 L-90 -8 L-80 0 L-90 8z" fill="#ffb347" ${ol(1.4)}/></g></g>`;
+const robotA=(x,y,s,o)=>{o=o||{};return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="30" ry="6" fill="#000" opacity=".28"/><g class="bob"><rect x="-22" y="-70" width="44" height="46" rx="6" fill="#c6ccd8" ${ol(2.4)}/><rect x="-14" y="-62" width="28" height="14" rx="3" fill="#2a3552"/><circle cx="-6" cy="-55" r="3.4" fill="#5aff9a"/><circle cx="6" cy="-55" r="3.4" fill="#5aff9a"/><path d="M-6 -42 h12" stroke="${INK}" stroke-width="2"/><path d="M-20 -24 H20 L16 -4 H-16z" fill="#aab2c4" ${ol(2.2)}/><path d="M22 -50 Q38 -44 34 -30" fill="none" stroke="#9aa5ad" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="-26" r="7" fill="#c8902e" ${ol(1.8)}/><path d="M-22 -50 Q-34 -44 -32 -30" fill="none" stroke="#9aa5ad" stroke-width="6" stroke-linecap="round"/><rect x="-18" y="-4" width="12" height="8" fill="#6b7288" ${ol(1.6)}/><rect x="6" y="-4" width="12" height="8" fill="#6b7288" ${ol(1.6)}/><path d="M0 -70 V-84" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-86" r="4" fill="#ff5a5f" ${ol(1.4)}/>${o.chef?`<rect x="-14" y="-82" width="28" height="12" fill="#fff" ${ol(2)}/><path d="M-16 -80 Q-24 -104 -4 -100 Q2 -112 10 -100 Q26 -104 16 -80z" fill="#fff" ${ol(2)}/>`:""}</g></g>`};
+const brenda=(x,y,s)=>`${glow("br"+Math.round(x),x,y-70*s,110*s,"#5aa9ff",.6)}<g transform="translate(${x} ${y}) scale(${s})"><g class="bob"><circle cx="0" cy="-70" r="46" fill="#10204a" ${ol(3)}/><circle cx="0" cy="-70" r="34" fill="#1f6fe0" ${ol(2)}/><circle cx="0" cy="-70" r="18" fill="#9be1ff"/><circle cx="4" cy="-72" r="9" fill="#0a1228"/><circle cx="-4" cy="-78" r="4" fill="#fff"/><path d="M-46 -70 H-60 M46 -70 H60 M0 -116 V-128" stroke="#5a6290" stroke-width="4"/></g></g>`;
+const gloop=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="50" ry="8" fill="#000" opacity=".25"/><g class="bob"><path d="M-54 0 Q-64 -50 -30 -78 Q0 -100 30 -78 Q64 -50 54 0 Q30 8 0 4 Q-30 8 -54 0z" fill="#7be05a" ${ol(2.6)}/><path d="M-30 -72 Q-10 -88 10 -80" stroke="#c8ff9a" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="-18" cy="-44" r="15" fill="#fff" ${ol(2)}/><circle cx="18" cy="-44" r="15" fill="#fff" ${ol(2)}/><circle cx="-14" cy="-42" r="7" fill="${INK}"/><circle cx="22" cy="-42" r="7" fill="${INK}"/><path d="M-14 -22 Q0 -8 14 -22" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-40" cy="-20" r="5" fill="#a8f08a" opacity=".7"/><circle cx="42" cy="-30" r="4" fill="#a8f08a" opacity=".7"/></g></g>`;
+const queenM=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="40" ry="6" fill="#000" opacity=".28"/><g class="bob"><path d="M-8 -46 Q-70 -110 -64 -20 Q-40 -30 -8 -40z" fill="#c9a0ff" ${ol(2.4)}/><path d="M8 -46 Q70 -110 64 -20 Q40 -30 8 -40z" fill="#c9a0ff" ${ol(2.4)}/><circle cx="-44" cy="-60" r="10" fill="#8a5ae0"/><circle cx="44" cy="-60" r="10" fill="#8a5ae0"/><circle cx="-44" cy="-60" r="4" fill="#fff"/><circle cx="44" cy="-60" r="4" fill="#fff"/><ellipse cx="0" cy="-34" rx="14" ry="34" fill="#f1e4ff" ${ol(2.4)}/><circle cx="0" cy="-72" r="14" fill="#f1e4ff" ${ol(2.4)}/><circle cx="-5" cy="-73" r="3.2" fill="${INK}"/><circle cx="5" cy="-73" r="3.2" fill="${INK}"/><path d="M-4 -66 Q0 -62 4 -66" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-6 -84 Q-16 -100 -22 -98 M6 -84 Q16 -100 22 -98" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-12 -84 L-12 -98 L-6 -92 L0 -102 L6 -92 L12 -98 L12 -84z" fill="#ffd23f" ${ol(1.8)}/></g></g>`;
+const rover=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="50" ry="7" fill="#000" opacity=".28"/><g class="bob"><rect x="-38" y="-44" width="76" height="24" rx="5" fill="#d8dde8" ${ol(2.4)}/><path d="M-30 -44 L-44 -66 H0 L8 -44z" fill="#2a5a9a" ${ol(2)}/><path d="M-36 -62 H-6 M-34 -54 H0" stroke="#7ab0f0" stroke-width="2"/><path d="M22 -44 V-70" stroke="#6a7080" stroke-width="5"/><rect x="10" y="-86" width="26" height="18" rx="4" fill="#c8ccd8" ${ol(2.2)}/><circle cx="24" cy="-77" r="7" fill="#fff" ${ol(1.8)}/><circle cx="25" cy="-77" r="3.4" fill="${INK}"/>${[-30,0,30].map(cx=>`<circle cx="${cx}" cy="-12" r="11" fill="#2a2a34" ${ol(2)}/><circle cx="${cx}" cy="-12" r="4" fill="#8a8e9c"/>`).join("")}</g></g>`;
+const hermit=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="46" ry="6" fill="#000" opacity=".25"/><g class="bob"><ellipse cx="0" cy="-22" rx="44" ry="12" fill="#8a3a4a" ${ol(2.2)}/><path d="M-26 -30 Q-30 -76 0 -80 Q30 -76 26 -30z" fill="#6a4a9a" ${ol(2.4)}/><circle cx="0" cy="-96" r="20" fill="#f0c4a0" ${ol(2.4)}/><path d="M-16 -88 Q-30 -40 0 -28 Q30 -40 16 -88 Q8 -76 0 -76 Q-8 -76 -16 -88z" fill="#f4f4f4" ${ol(2.2)}/><circle cx="-7" cy="-100" r="3" fill="${INK}"/><circle cx="7" cy="-100" r="3" fill="${INK}"/><path d="M-12 -106 q5 -5 10 0 M2 -106 q5 -5 10 0" stroke="#bbb" stroke-width="3" fill="none"/><path d="M-4 -92 l4 4 l4 -4" stroke="#c98a5c" stroke-width="2" fill="none"/></g></g>`;
+const hamsterP=(x,y,s)=>`${glow("hm"+Math.round(x),x,y-30*s,110*s,"#5aff9a",.5)}<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".3"/><g class="bob"><ellipse cx="0" cy="-34" rx="74" ry="40" fill="#fff0d8" ${ol(2.6)}/><path d="M-40 -60 Q-10 -76 20 -64 Q-6 -52 -40 -60z" fill="#e8a860" opacity=".9"/><ellipse cx="0" cy="-18" rx="24" ry="22" fill="#7dffb0" ${ol(2.4)}/><ellipse cx="0" cy="-18" rx="12" ry="12" fill="#d8ffe8"/><circle cx="-48" cy="-60" r="14" fill="#fff0d8" ${ol(2.2)}/><circle cx="-48" cy="-60" r="7" fill="#ffb0b8"/><circle cx="48" cy="-60" r="14" fill="#fff0d8" ${ol(2.2)}/><circle cx="48" cy="-60" r="7" fill="#ffb0b8"/><circle cx="-24" cy="-44" r="6" fill="${INK}"/><circle cx="24" cy="-44" r="6" fill="${INK}"/><circle cx="-22" cy="-46" r="2" fill="#fff"/><circle cx="26" cy="-46" r="2" fill="#fff"/><ellipse cx="0" cy="-34" rx="6" ry="4.4" fill="#ff8aa0" ${ol(1.6)}/><path d="M0 -30 q-6 8 -12 4 M0 -30 q6 8 12 4" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-72 -34 q-22 4 -28 -10 M72 -34 q22 4 28 -10" stroke="${INK}" stroke-width="2" fill="none"/></g></g>`;
+const redBtn=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-22" y="-8" width="44" height="14" rx="3" fill="#5a6290" ${ol(2)}/><ellipse class="tw" cx="0" cy="-12" rx="16" ry="10" fill="#ff3030" ${ol(2)}/></g>`;
+Object.assign(THEMES,{
+ stitle:k=>({gy:200,bg:sky(k,[[0,"#0a0c2b"],[.5,"#3a1a7a"],[1,"#c24a8a"]])+stars(40,31,150)+nebula(k,160,90,150,"#ff6ad5")+nebula(k,560,60,130,"#6a8aff")+planetA(k,520,120,56,"#ffb86b","#c2522f",true)+rocket(250,100,.8,-12)+planetA(k,90,150,22,"#9be1ff","#2a6ac8"),fg:`<path d="M0 205 Q200 190 400 206 Q560 190 720 204 V230 H0z" fill="#1a1236" ${ol(2)}/>`}),
+ sbridge:k=>({gy:200,bg:hullWall(k,"#2b3358","#161a33")+`<rect x="150" y="26" width="420" height="120" rx="14" fill="#0a0c2b" ${ol(4)}/>`+stars(30,41,120).replace(/cx="(\d+)"/g,(m,a)=>`cx="${150+(a%420)}"`).replace(/cy="(\d+)"/g,(m,a)=>`cy="${30+(a%110)}"`)+planetA(k,470,100,34,"#7ab0f0","#2a4aa0",false)+`<rect x="150" y="26" width="420" height="120" rx="14" fill="none" stroke="#8a96b0" stroke-width="6"/><path d="M360 26 V146" stroke="#8a96b0" stroke-width="4"/>`+`<rect x="40" y="130" width="80" height="50" rx="4" fill="#1a2040" ${ol(2.4)}/>`+blinks(46,136,6,3,66)+`<rect x="600" y="130" width="80" height="50" rx="4" fill="#1a2040" ${ol(2.4)}/>`+blinks(606,136,6,8,66)+floorPanels(190,k),fg:""}),
+ sgalley:k=>({gy:204,bg:hullWall(k,"#4a5372","#2a3052")+`<rect x="40" y="62" width="220" height="8" fill="#8a96b0" ${ol(2)}/><g fill="#c6ccd8" ${ol(2)}><circle cx="80" cy="40" r="18"/><circle cx="130" cy="40" r="14"/><ellipse cx="190" cy="42" rx="22" ry="16"/></g><path d="M80 6 V22 M130 12 V26 M190 8 V26" stroke="${INK}" stroke-width="2"/>`+`<path d="M470 150 h190 v50 a95 24 0 0 1 -190 0z" fill="#2a2e44" ${ol(2.4)}/><ellipse cx="565" cy="150" rx="95" ry="16" fill="#3b4060" ${ol(2.4)}/><ellipse cx="565" cy="150" rx="82" ry="11" fill="#d9c9a0"/><path class="rise" d="M540 146 q-6 -14 4 -26 M580 146 q6 -14 -4 -26" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>`+floorPanels(204,k),fg:""}),
+ sobs:k=>({gy:206,bg:sky(k,[[0,"#05061a"],[1,"#1a1248"]])+stars(60,51,180)+nebula(k,200,100,160,"#6a8aff")+planetA(k,540,110,60,"#ff9a6a","#7a2a4a",true)+`<path d="M-20 230 Q360 -60 740 230" fill="none" stroke="#8a96b0" stroke-width="10"/><path d="M180 230 Q360 20 540 230M360 20 V230" fill="none" stroke="#8a96b0" stroke-width="3" opacity=".6"/><path d="M0 206 H720" stroke="#5a6290" stroke-width="3"/><rect y="206" width="${SW}" height="24" fill="#232842"/>`,fg:""}),
+ sengine:k=>({gy:204,bg:hullWall(k,"#243a5a","#101a30")+glow(k,360,100,200,"#3a9aff",.6)+`<circle cx="360" cy="96" r="44" fill="#0a1a3a" ${ol(3)}/><circle class="tw" cx="360" cy="96" r="30" fill="#5ac8ff" opacity=".8"/><circle cx="360" cy="96" r="14" fill="#e6faff"/><g stroke="#7a86b0" stroke-width="10" fill="none"><path d="M100 0 V70 Q100 90 120 90 H280"/><path d="M620 0 V70 Q620 90 600 90 H440"/><path d="M60 230 V150 H200"/></g>`+floorPanels(204,k),fg:""}),
+ score:k=>({gy:204,bg:hullWall(k,"#101830","#080c1c")+Array.from({length:6},(_,i)=>`<rect x="${20+i*118}" y="20" width="84" height="150" rx="4" fill="#12183a" ${ol(2.4)}/>`+blinks(26+i*118,28,12,i+3,70)).join("")+brenda(360,204,.9).replace(/<g transform/,'<g transform')+floorPanels(204,k),fg:""}),
+ slaunch:k=>({gy:204,bg:hullWall(k,"#3a2a44","#1a1426")+`<rect x="130" y="20" width="460" height="150" rx="6" fill="#0a0c2b" ${ol(4)}/>`+stars(24,61,120).replace(/cx="(\d+)"/g,(m,a)=>`cx="${130+(a%460)}"`).replace(/cy="(\d+)"/g,(m,a)=>`cy="${24+(a%140)}"`)+rocket(380,100,.9,-6)+`<g class="tw"><circle cx="60" cy="40" r="10" fill="#ff8a3a"/><circle cx="660" cy="40" r="10" fill="#ff8a3a"/></g>`+floorPanels(190,k),fg:""}),
+ sspace:k=>({gy:206,bg:sky(k,[[0,"#06071e"],[1,"#2a1a66"]])+stars(70,71,200)+nebula(k,150,110,160,"#ff6ad5")+nebula(k,580,90,150,"#5aa9ff")+planetA(k,560,70,34,"#b9f0c8","#2a8a6a",false)+rocket(250,60,.4,10),fg:""}),
+ sbelt:k=>({gy:206,bg:sky(k,[[0,"#06071e"],[1,"#1a1448"]])+stars(60,81,200)+nebula(k,360,100,200,"#8a5aff")+[[80,60,34],[190,150,22],[560,70,40],[640,160,26],[420,30,18],[300,110,14]].map(([x,y,r],i)=>`<g class="bob" style="animation-delay:${i*.5}s"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#7a6a82" ${ol(2.2)}/><circle cx="${x-r*.3}" cy="${y-r*.2}" r="${r*.2}" fill="#5a4a62"/><circle cx="${x+r*.3}" cy="${y+r*.2}" r="${r*.14}" fill="#5a4a62"/></g>`).join(""),fg:""}),
+ smoon:k=>({gy:206,bg:sky(k,[[0,"#02030c"],[1,"#1b2150"]])+stars(50,91,170)+planetA(k,580,70,38,"#5aa9f0","#1a3a8a",false)+`<path d="M0 190 Q180 168 360 190 Q540 168 720 190 V230 H0z" fill="#c9cfdf" ${ol(2)}/><g fill="#9aa1b8" ${ol(1.6)}><ellipse cx="120" cy="212" rx="38" ry="8"/><ellipse cx="500" cy="216" rx="48" ry="9"/></g><g>${[[90,176],[640,170]].map(([x,y])=>`<path d="M${x-30} ${y} A30 30 0 0 1 ${x+30} ${y}z" fill="#bfe6ff" fill-opacity=".5" ${ol(2)}/>${glow(k,x,y-8,40,"#ffe9a8",.5)}`).join("")}</g>`,fg:""}),
+ splanet:k=>({gy:206,bg:sky(k,[[0,"#4a1a3a"],[.6,"#d0582a"],[1,"#ffb06b"]])+stars(14,101,60)+`<circle cx="130" cy="50" r="16" fill="#f0d8c8"/><circle cx="200" cy="80" r="9" fill="#d8c8d8"/>`+sun(k,600,100,24,"#ffb06b")+`<path d="M0 170 Q180 140 360 170 Q540 140 720 170 V230 H0z" fill="#b8482a" ${ol(2)}/><path d="M0 200 Q240 176 480 200 Q600 186 720 200 V230 H0z" fill="#9a3a22"/><path d="M80 180 l24 -34 l24 34z M560 176 l18 -26 l18 26z" fill="#7a2a1a" ${ol(2)}/>`,fg:""}),
+ scrater:k=>({gy:206,bg:sky(k,[[0,"#4a1a3a"],[1,"#d0582a"]])+`<path d="M0 200 Q180 120 360 190 Q540 120 720 200 V230 H0z" fill="#9a3a22" ${ol(2)}/>`+[[100,190,30],[250,196,22],[470,192,34],[620,194,26]].map(([x,y,h],i)=>`<path d="M${x} ${y} l-10 0 l10 -${h} l10 ${h}z" fill="#6ae0ff" ${ol(1.8)}/>`+glow(k,x,y-h/2,50,"#6ae0ff",.5)).join(""),fg:""}),
+ scave:k=>({gy:206,bg:sky(k,[[0,"#2a1a2e"],[1,"#120a1c"]])+`<path d="M120 230 V110 Q360 -40 600 110 V230z" fill="#5a3a4a" ${ol(3)}/><path d="M180 230 V120 Q360 10 540 120 V230z" fill="#1a1020"/>`+glow(k,360,170,170,"#ffcf6a",.45)+`<path d="M0 206 Q360 194 720 206 V230 H0z" fill="#3a2230"/>`,fg:""}),
+ ssat:k=>({gy:204,bg:hullWall(k,"#2a2a40","#0a0a18")+glow(k,360,120,200,"#5aff9a",.35)+`<path d="M60 0 q-10 60 10 110 M160 0 q10 50 -6 90 M620 0 q8 70 -8 120 M520 0 q-6 40 10 80" stroke="#444" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#5a6290" opacity=".8"><rect x="40" y="130" width="70" height="40" transform="rotate(-6 40 130)"/><rect x="620" y="140" width="60" height="30"/></g><g class="tw" fill="#ffd23f"><circle cx="90" cy="120" r="3"/><circle cx="640" cy="130" r="3"/></g>`+floorPanels(204,k),fg:""}),
+ sparty:k=>({gy:200,bg:sky(k,[[0,"#0a0c2b"],[.6,"#6a2a8a"],[1,"#ff9a6a"]])+stars(40,111,140)+planetA(k,560,90,44,"#ffe07a","#e0702a",true)+confetti(26,9)+floorPanels(192,k),fg:""})
+});
+Object.assign(THEME_OF,{});
+[["sbridge","s_wake","s_bridge","s_launch","s_vocab","s_vocab_done"],["sgalley","s_galley","s_oat","s_chef"],["sobs","s_obs","s_nav_bad","s_lens"],["sengine","s_engine","s_eng_win","s_eng_boom","s_eng_skip"],["score","s_core","s_ai_joke","s_ai_unplug"],["sspace","s_pod","s_walk_ok","s_walk_bad","s_torpedo"],["sbelt","s_belt","s_gloop_sand","s_gloop_joke","s_gloop_sad","s_belt_sneak"],["smoon","s_moon","s_queen_win","s_queen_lose","s_queen_chip","s_moon_sneak"],["splanet","s_planet","s_rusty"],["scave","s_hermit"],["scrater","s_crater"],["ssat","s_sat","s_nest","end_s_diplomat","end_s_swap","end_s_grab","end_s_blob"],["sparty","end_s_alliance"],["sspace","end_s_nap","end_s_button"]].forEach(a=>a.slice(1).forEach(id=>THEME_OF[id]=a[0]));
+Object.assign(CAST,{
+ dot:(x,y,s)=>person(x,y,s*.78,{hat:"antenna",skin:"#7ed957",coat:"#d94a4a",pants:"#2f2b3f"}),
+ gizmo:(x,y,s)=>robotA(x,y,s*1.15,{chef:1}),
+ luna:(x,y,s)=>person(x,y,s,{hat:"hair",band:"#8a4adf",headset:1,coat:"#2a6a8a",pants:"#2f2b3f",skin:"#e0a070"}),
+ pip:(x,y,s)=>person(x,y,s*.78,{hat:"bandana",band:"#ff8a3a",goggles:1,wrench:1,coat:"#c8902e",pants:"#3a2a1a",skin:"#f0c4a0"}),
+ brenda:(x,y,s)=>brenda(x,y,s),gloop:(x,y,s)=>gloop(x,y,s*1.1),queen:(x,y,s)=>queenM(x,y,s*1.15),rusty:(x,y,s)=>rover(x,y,s*1.1),orbit:(x,y,s)=>hermit(x,y,s*1.1),
+ hamster:(x,y,s)=>hamsterP(x,y,s*1.05),btn:(x,y)=>redBtn(x,y-60),blob:(x,y,s)=>gloop(x,y,s*.9),
+ smallcell:(x,y,s)=>`${glow("sc"+Math.round(x),x,y-20,60,"#5aff9a",.6)}<ellipse cx="${x}" cy="${y-14}" rx="18" ry="14" fill="#7dffb0" ${ol(2)}/>`
+});
+Object.assign(ACT,{
+ s_wake:["you"],s_bridge:["dot","you"],s_galley:["gizmo"],s_oat:["gizmo","you"],s_chef:["gizmo","you"],s_obs:["luna"],s_nav_bad:["luna","you"],s_lens:["luna","you"],s_engine:["pip"],s_eng_win:["pip","you"],s_eng_boom:["pip","you"],s_eng_skip:["pip"],s_core:["brenda"],s_ai_joke:["brenda","you"],s_ai_unplug:["brenda"],s_launch:["dot","you"],s_pod:["you"],s_walk_ok:["you"],s_walk_bad:["you"],s_torpedo:["you"],s_belt:["gloop","you"],s_gloop_sand:["gloop","you"],s_gloop_joke:["gloop","you"],s_gloop_sad:["gloop"],s_belt_sneak:["you"],s_moon:["queen"],s_queen_win:["queen","you"],s_queen_lose:["queen"],s_queen_chip:["queen","you"],s_moon_sneak:["you"],s_planet:["you"],s_rusty:["rusty","you"],s_hermit:["orbit","you"],s_crater:["you"],s_sat:["you"],s_nest:["hamster","you"],
+ end_s_nap:["you"],end_s_diplomat:["hamster","you"],end_s_swap:["hamster","you"],end_s_grab:["you","hamster"],end_s_button:["you","hamster"],end_s_blob:["hamster","gloop"],end_s_alliance:["gizmo","luna","you","pip"],s_vocab:["dot"],s_vocab_done:["dot","you"],stitle:[]
+});
+Object.assign(NODESFX,{s_eng_boom:"boom",s_torpedo:"boom",end_s_button:"boom",s_pod:"warp",s_walk_ok:"warp",s_walk_bad:"sad",s_gloop_sad:"sad",s_queen_lose:"sad",s_queen_win:"fanfare",s_lens:"ding",s_ai_joke:"ding",s_ai_unplug:"buzz",s_nav_bad:"buzz",s_oat:"squeak",end_s_nap:"sad",end_s_diplomat:"fanfare",end_s_swap:"fanfare",end_s_grab:"fanfare",end_s_blob:"fanfare",end_s_alliance:"big",s_nest:"squeak",s_rusty:"ally",s_hermit:"ding",s_crater:"coin"});
+SFX.warp=()=>{tone(200,.5,"sawtooth",.07,0,900);tone(300,.4,"triangle",.06,.1,600)};
 
 updateMute();
 renderTitle();

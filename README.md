@@ -19,3 +19,6 @@ Single self-contained web page: open `index.html`, or host the folder on any sta
 
 ## Sidekicks
 Choose Gerald (parrot), Clawdia (crab), Sir Chews-a-Lot (goat) or **Koko**, a silly white shih tzu who appears beside your pirate in the illustrated scenes, with his own jokes and a yip sound effect.
+
+## Two worlds: Pirate Seas and Deep Space
+A toggle on the title screen switches between the pirate adventure and **Lost in Space: The Missing Fuel Cell**, a second humorous story with its own crew (Captain Dot, Chef Gizmo, Navigator Luna, Engineer Pip, BRENDA the AI, Gloop, Queen Zzyx, Rusty, Old Man Orbit and Duchess Fluffnut), 7 endings, new illustrated scenes, a space colour theme, and its own Grade 8-9 word test. Leaderboards are kept separately per world; Koko flies with a space helmet.
