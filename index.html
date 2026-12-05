@@ -95,9 +95,6 @@ body.space{--sea:#0a0c2b;--sea2:#2a1a66;--paper:#e9edfb;--paper2:#d7ddf5;--ink:#
 @media(prefers-color-scheme:dark){body.space{--sea:#05061a;--sea2:#17123f;--paper:#1a1f3c;--paper2:#262c54;--ink:#e6e9ff;--mute:#a8b0e0;--red:#7a5af8;--gold:#9d86ff;--line:#3a4274;--ok:#6ad2a8}}
 body.space h1,body.space h2,body.space .fancy{font-family:Orbitron,"Segoe UI",sans-serif;letter-spacing:.04em;font-weight:700}
 body.space h2.title{font-size:26px}
-.kokocard{display:flex;align-items:center;gap:12px;background:var(--paper2);border:2px solid var(--gold);border-radius:14px;padding:8px 12px;margin:10px 0}
-.kokocard svg{width:96px;height:80px;flex:none}
-.kokocard small{display:block;color:var(--mute)}
 .wtoggle{display:flex;gap:8px;margin:8px 0 12px}
 .wbtn{flex:1;border:2px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;font-size:16px;cursor:pointer}
 .wbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;font-weight:700}
@@ -126,8 +123,7 @@ body.space h2.title{font-size:26px}
     <p style="text-align:center" id="introP"><i>A humorous pirate adventure where <b>you</b> decide what happens next. Gather your crew, win allies, spend doubloons wisely, and chase the high score. Choose wisely. Or hilariously. Both work.</i></p>
     <label for="nm" id="nmLbl"><b>What's your pirate name?</b></label>
     <input type="text" id="nm" maxlength="20" placeholder="e.g. Captain Wobblebeard" style="margin:6px 0 12px">
-    <div id="kokoCard" class="kokocard"></div>
-    <div><b>Choose your second sidekick:</b></div>
+    <div><b>Choose your sidekick:</b> <small style="color:var(--mute)">(Koko 🐶 can join any adventure)</small></div>
     <div class="pets" id="pets"></div>
     <div class="row"><button class="btn" id="bStart">Set sail! ⚓</button><button class="btn alt" id="bResume" hidden>Continue last adventure</button></div>
     <div id="titleSaves"></div>
@@ -581,10 +577,9 @@ function setWorld(w){
 }
 function renderTitle(){
   setWorld(P.world||"pirate");
-  $("kokoCard").innerHTML=`<svg viewBox="-52 -92 118 100" aria-hidden="true">${koo(0,0,1,P.world==="space")}</svg><div><b>🐶 Koko is on your crew in every adventure</b><small>A very silly, very fluffy white shih tzu. He trips over his own ears and has opinions about everything. Pick a second sidekick below.</small></div>`;
-  if(!PETS[chosenPet]||(PETS[chosenPet].world||"pirate")!==P.world||chosenPet==="shihtzu")chosenPet=Object.keys(PETS).find(k=>k!=="shihtzu"&&(PETS[k].world||"pirate")===P.world);
+  if(!PETS[chosenPet]||(chosenPet!=="shihtzu"&&(PETS[chosenPet].world||"pirate")!==P.world))chosenPet=Object.keys(PETS).find(k=>k!=="shihtzu"&&(PETS[k].world||"pirate")===P.world);
   $("titleArt").innerHTML=sceneSVG("title",W().art);
-  $("pets").innerHTML=Object.entries(PETS).filter(([k,p])=>k!=="shihtzu"&&(p.world||"pirate")===(P.world||"pirate")).map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
+  $("pets").innerHTML=Object.entries(PETS).filter(([k,p])=>k==="shihtzu"||(p.world||"pirate")===(P.world||"pirate")).sort((a,b)=>(a[0]==="shihtzu")-(b[0]==="shihtzu")).map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
   const myEnds=W().endings;
   $("endCount").textContent=`${P.endings.filter(e=>myEnds.includes(e)).length} of ${myEnds.length}`;
   $("endList").innerHTML=myEnds.map(id=>[id,ENDINGS[id]]).map(([id,t])=>P.endings.includes(id)?`<span class="eb">✓ ${esc(t)}</span>`:`<span class="eb lock">? ? ?</span>`).join("");
@@ -595,14 +590,14 @@ function renderTitle(){
 function slotHtml(s){return `<div class="slot"><div><b>${esc(s.label)}</b><small>${esc(s.g.name)} · ${esc(N[s.g.node].t)} · ${(WORLDS[s.g.world]||WORLDS.pirate).ci} ${s.g.gold} · saved ${fmtDate(s.when)}</small></div><div class="row" style="margin:0"><button class="btn sm" data-load="${s.id}">Continue</button><button class="btn alt sm" data-del="${s.id}">Delete</button></div></div>`}
 function slotClicks(e){
   const l=e.target.closest("[data-load]"),d=e.target.closest("[data-del]");
-  if(l){const s=P.saves.find(x=>x.id===l.dataset.load);if(s){G=JSON.parse(JSON.stringify(s.g));chosenPet=G.pet==="shihtzu"?"parrot":G.pet;notes=[];save();show("game");render()}}
+  if(l){const s=P.saves.find(x=>x.id===l.dataset.load);if(s){G=JSON.parse(JSON.stringify(s.g));chosenPet=G.pet;notes=[];save();show("game");render()}}
   if(d){P.saves=P.saves.filter(x=>x.id!==d.dataset.del);save();renderTitle();renderJourneys()}
 }
 $("titleSaves").addEventListener("click",slotClicks);$("jSlots").addEventListener("click",slotClicks);
 $("pets").addEventListener("click",e=>{const b=e.target.closest(".pet");if(!b)return;chosenPet=b.dataset.p;renderTitle()});
 $("wtoggle").addEventListener("click",e=>{const b=e.target.closest(".wbtn");if(!b)return;G=null;P.world=b.dataset.w;save();renderTitle();play("click")});
 $("bStart").onclick=()=>{G=newGame($("nm").value,chosenPet,P.world);notes=[];save();show("game");render()};
-$("bResume").onclick=()=>{G=P.last;chosenPet=G.pet==="shihtzu"?"parrot":G.pet;notes=[];show("game");render()};
+$("bResume").onclick=()=>{G=P.last;chosenPet=G.pet;notes=[];show("game");render()};
 $("bHome").onclick=()=>{renderTitle();show("title")};
 
 /* ---------------- GAME ---------------- */
@@ -637,7 +632,7 @@ const compactPath=p=>{const out=[];p.forEach(id=>{if(N[id]&&out[out.length-1]!==
 function go(id){
   if(!N[id])return;
   G.hist.push(snap());if(G.hist.length>250)G.hist.shift();
-  G.node=id;G.path.push(id);enter(id);save();render();play(NODESFX[id]||(fx.includes("ally")?"ally":fx[0])||((N[id].pets&&N[id].pets.shihtzu)?"yip":"page"));
+  G.node=id;G.path.push(id);enter(id);save();render();play(NODESFX[id]||(fx.includes("ally")?"ally":fx[0])||((N[id].pets&&G.pet==="shihtzu"&&N[id].pets.shihtzu)?"yip":"page"));
 }
 function lockMsg(c){
   if(c.need&&!hasItem(c.need))return `🔒 You need: ${ITEMS[c.need][1]}`;
@@ -650,10 +645,10 @@ function render(){
   const n=N[G.node];setWorld(G.world||"pirate");
   $("bRewind").disabled=!G.hist.length||!!n.end;
   $("bSaveJ").disabled=!!n.end;
-  $("hud").innerHTML=`<span class="pill">${W().avatar} ${esc(G.name)}</span>${G.pet==="shihtzu"?"":`<span class="pill">${PETS[G.pet].emoji} ${PETS[G.pet].name}</span>`}<span class="pill">🐶 Koko</span><span class="pill" title="${W().curs}">${W().ci} ${G.gold}</span><span class="pill" title="${W().allies.map(f=>(G.flags[f]?"✓ ":"○ ")+ALLIES[f]).join("\n")}">🤝 ${allyCount()}/${W().allies.length} allies</span>`+G.items.map(k=>`<span class="pill" title="${ITEMS[k][1]}">${ITEMS[k][0]} ${ITEMS[k][1]}</span>`).join("");
+  $("hud").innerHTML=`<span class="pill">${W().avatar} ${esc(G.name)}</span><span class="pill">${PETS[G.pet].emoji} ${PETS[G.pet].name}</span><span class="pill" title="${W().curs}">${W().ci} ${G.gold}</span><span class="pill" title="${W().allies.map(f=>(G.flags[f]?"✓ ":"○ ")+ALLIES[f]).join("\n")}">🤝 ${allyCount()}/${W().allies.length} allies</span>`+G.items.map(k=>`<span class="pill" title="${ITEMS[k][1]}">${ITEMS[k][0]} ${ITEMS[k][1]}</span>`).join("");
   $("scene").innerHTML=sceneSVG(G.node,n.t);$("ttl").textContent=n.t;
   let html=n.x.map(p=>`<p>${fill(p)}</p>`).join("");
-  if(n.pets){const pk=PETS[G.pet].kind;if(pk!=="shihtzu"&&n.pets[pk])html+=`<p>${fill(n.pets[pk])}</p>`;if(n.pets.shihtzu)html+=`<p>${fill(n.pets.shihtzu)}</p>`}
+  if(n.pets&&n.pets[PETS[G.pet].kind])html+=`<p>${fill(n.pets[PETS[G.pet].kind])}</p>`;
   (n.cond||[]).forEach(c=>{if(G.flags[c.flag])html+=`<p>${fill(c.text)}</p>`});
   if(n.end)html=`<div class="endtag">THE END · Ending ${W().endings.indexOf(G.node)+1} of ${W().endings.length}</div>`+html;
   $("txt").innerHTML=html;
@@ -686,7 +681,7 @@ function render(){
 }
 function mk(t,fn){const b=document.createElement("button");b.className="ch";b.textContent=t;b.onclick=fn;return b}
 async function copyScoreCard(){
-  const s=calcScore();const t=`${W().logo}\n${G.name} (${PETS[G.pet].name}) finished "${N[G.node].t}" (with Koko)\n${W().ci} ${G.gold} ${W().curs} · 🤝 ${allyCount()}/${W().allies.length} allies · Score ${s.total}`;
+  const s=calcScore();const t=`${W().logo}\n${G.name} (${PETS[G.pet].name}) finished "${N[G.node].t}"\n${W().ci} ${G.gold} ${W().curs} · 🤝 ${allyCount()}/${W().allies.length} allies · Score ${s.total}`;
   try{await navigator.clipboard.writeText(t);notes=["📋 Score card copied!"];}catch(e){notes=["Couldn't copy automatically. Take a screenshot instead."];}
   $("notes").innerHTML=notes.map(x=>`<div class="n">${x}</div>`).join("");
 }
@@ -900,7 +895,7 @@ function sceneSVG(id,label){
   const sc=n>=4?.9:1.05;
   const body=acts.map((a,i)=>{const f=CAST[a];return f?f(xs[i],th.gy,sc,k):""}).join("");
   const z=id==="end_nap"?zzz(420,th.gy-100):"";
-  let dogS="";if(typeof G!=="undefined"&&G&&true){const yi=acts.indexOf("you");if(yi>=0){const dx=yi>0?xs[yi]-70:xs[yi]+70;dogS=koo(dx,th.gy,.85,WID()==="space")}else if(id!=="title")dogS=koo(70,th.gy,.8,WID()==="space")}
+  let dogS="";if(typeof G!=="undefined"&&G&&G.pet==="shihtzu"){const yi=acts.indexOf("you");if(yi>=0){const dx=yi>0?xs[yi]-70:xs[yi]+70;dogS=koo(dx,th.gy,.85,WID()==="space")}else if(id!=="title")dogS=koo(70,th.gy,.8,WID()==="space")}
   const hat=id==="end_biscuit"||id==="end_pants"?"":"";
   return `<svg viewBox="0 0 ${SW} ${SH}" role="img" aria-label="${esc(label||"")}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${th.bg}${body}${dogS}${z}${th.fg||""}${finish(k)}</svg>`;
 }
@@ -1328,7 +1323,7 @@ N.s_belt.c.splice(3,0,{t:"Wave at the passing comet with the tiny cowboy hat",to
 N.s_planet.c.splice(3,0,{t:"Visit Professor Quark's observatory",to:"s_quark",doneFlag:"s_h_quark"});
 const nestIdx=N.s_nest.c.findIndex(c=>c.to==="end_s_alliance");
 N.s_nest.c[nestIdx]={t:"Call in all eleven of your friends",needFlags:ALL_SP.slice(),to:"end_s_alliance"};
-N.end_s_alliance.x[0]="You press your communicator. One by one, they arrive: Gizmo with a pot of non-oatmeal soup; Luna with a map; Pip with a (working!) wrench; BRENDA through every speaker on the satellite; Gloop, glorping; Queen Zzyx in a cloud of glitter; Rusty at full speed; Old Man Orbit on his cushion; Vendy, rolling down the corridor on tiny wheels; Sheriff Tailswing in a blaze of sparks; and, eventually, a very patient Professor Quark. (Koko arrived first, obviously.)";
+N.end_s_alliance.x[0]="You press your communicator. One by one, they arrive: Gizmo with a pot of non-oatmeal soup; Luna with a map; Pip with a (working!) wrench; BRENDA through every speaker on the satellite; Gloop, glorping; Queen Zzyx in a cloud of glitter; Rusty at full speed; Old Man Orbit on his cushion; Vendy, rolling down the corridor on tiny wheels; Sheriff Tailswing in a blaze of sparks; and, eventually, a very patient Professor Quark.";
 Object.assign(NAMES,{s_h_vendy:"Vendy's advice",s_h_sheriff:"Sheriff's badge",s_h_quark:"Professor Quark's wait"});
 const vendyA=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="36" ry="6" fill="#000" opacity=".28"/><g class="bob"><rect x="-32" y="-112" width="64" height="112" rx="6" fill="#d94a4a" ${ol(2.6)}/><rect x="-24" y="-102" width="48" height="52" rx="4" fill="#0e1a3a" ${ol(2)}/><circle cx="-8" cy="-84" r="5" fill="#9be1ff"/><circle cx="8" cy="-84" r="5" fill="#9be1ff"/><path d="M-9 -68 Q0 -62 9 -68" stroke="#9be1ff" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="#ffd23f" ${ol(1.2)}>${[-16,-4,8].map(cx=>`<rect x="${cx}" y="-46" width="9" height="7" rx="1"/>`).join("")}</g><rect x="-24" y="-30" width="48" height="12" rx="3" fill="#2a2a34" ${ol(2)}/><path d="M-24 -6 H24" stroke="#8a2a2a" stroke-width="3"/></g></g>`;
 const quarkA=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="62" ry="8" fill="#000" opacity=".28"/><g class="bob"><path d="M-54 -8 Q-60 -70 0 -76 Q60 -70 54 -8z" fill="#5a9a5a" ${ol(2.8)}/><path d="M-40 -34 H40 M-20 -66 L-26 -10 M20 -66 L26 -10 M0 -76 V-10" stroke="#3a6a3a" stroke-width="3" fill="none"/><circle cx="-24" cy="-48" r="6" fill="#8ac88a"/><circle cx="26" cy="-52" r="4" fill="#8ac88a"/><circle cx="2" cy="-26" r="5" fill="#8ac88a"/><path d="M52 -26 Q64 -40 76 -34 Q86 -26 76 -16 L56 -10z" fill="#8ac88a" ${ol(2.4)}/><circle cx="72" cy="-28" r="4.2" fill="${INK}"/><path d="M62 -34 q10 -6 18 0" stroke="${INK}" stroke-width="2" fill="none"/><circle cx="70" cy="-28" r="9" fill="none" stroke="#c8902e" stroke-width="2"/><path d="M-30 -8 v10 M30 -8 v10" stroke="#8ac88a" stroke-width="12" stroke-linecap="round"/></g></g>`;
