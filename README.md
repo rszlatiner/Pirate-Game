@@ -27,3 +27,6 @@ A toggle on the title screen switches between the pirate adventure and **Lost in
 Koko the white shih tzu now joins every adventure automatically, in both worlds. Students still pick a second sidekick (Gerald, Clawdia or Sir Chews-a-Lot), and Koko adds his own jokes alongside, appears in every illustrated scene, yips, and signs off the score card.
 
 The space mission also gained three new allies: **Vendy** the advice vending machine, **Sheriff Tailswing** the comet, and **Professor Quark** the very slow space tortoise. The Galactic Alliance ending now needs all eleven friends.
+
+## Each world has its own cast and sidekicks
+Pirate Seas offers Gerald, Clawdia and Sir Chews-a-Lot; Deep Space offers its own sidekicks: **Bleep** (a drone), **Zorp** (a sock-collecting alien) and **Meowton** (a space cat). Koko is the one constant: he is on the crew in every adventure, in every world.

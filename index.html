@@ -577,8 +577,9 @@ function setWorld(w){
 }
 function renderTitle(){
   setWorld(P.world||"pirate");
+  if(!PETS[chosenPet]||(PETS[chosenPet].world||"pirate")!==P.world||chosenPet==="shihtzu")chosenPet=Object.keys(PETS).find(k=>k!=="shihtzu"&&(PETS[k].world||"pirate")===P.world);
   $("titleArt").innerHTML=sceneSVG("title",W().art);
-  $("pets").innerHTML=Object.entries(PETS).filter(([k])=>k!=="shihtzu").map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
+  $("pets").innerHTML=Object.entries(PETS).filter(([k,p])=>k!=="shihtzu"&&(p.world||"pirate")===(P.world||"pirate")).map(([k,p])=>`<button class="pet" data-p="${k}" aria-pressed="${k===chosenPet}"><span>${p.emoji}</span><b>${p.name}</b><small>${p.blurb}</small></button>`).join("");
   const myEnds=W().endings;
   $("endCount").textContent=`${P.endings.filter(e=>myEnds.includes(e)).length} of ${myEnds.length}`;
   $("endList").innerHTML=myEnds.map(id=>[id,ENDINGS[id]]).map(([id,t])=>P.endings.includes(id)?`<span class="eb">✓ ${esc(t)}</span>`:`<span class="eb lock">? ? ?</span>`).join("");
@@ -1332,6 +1333,23 @@ Object.assign(ACT,{s_vendy:["vendy","you"],s_vendy_pay:["vendy","you"],s_vendy_k
 [["sbridge","s_vendy","s_vendy_pay","s_vendy_kick"],["sbelt","s_sheriff","s_sheriff_dep","s_sheriff_no"],["splanet","s_quark","s_quark_wait","s_quark_rush"]].forEach(a=>a.slice(1).forEach(id=>THEME_OF[id]=a[0]));
 Object.assign(NODESFX,{s_vendy_kick:"buzz",s_vendy_pay:"coin",s_sheriff_dep:"ally",s_quark_rush:"buzz",s_quark_wait:"ding"});
 
+
+/* ---- space sidekicks (each world has its own; Koko is in all of them) ---- */
+Object.assign(PETS,{
+ bleep:{name:"Bleep",kind:"bleep",emoji:"🤖",blurb:"A tiny drone that announces everything. Confidence: low.",world:"space"},
+ zorp:{name:"Zorp",kind:"zorp",emoji:"👽",blurb:"A pocket-sized alien who collects socks. All socks.",world:"space"},
+ meowton:{name:"Meowton",kind:"meowton",emoji:"🐱",blurb:"A space cat who pushes things off every surface. Gravity is optional.",world:"space"}});
+Object.keys(PETS).forEach(k=>{if(!PETS[k].world)PETS[k].world="pirate"});
+const SPL={
+ s_wake:["{pet} beeps, “SUSPECT IDENTIFIED. SUSPECT IS: {NAME}. CONFIDENCE: 12 PERCENT.”","{pet} peeks out of your pocket, holding one sock, and whispers, “Not me. This sock is mine now.”","{pet} calmly pushes a spoon off the table. In zero gravity it floats upward. {pet} looks betrayed by physics."],
+ s_oat:["{pet} scans the oatmeal. “BEEP: THIS IS NOT FOOD. BEEP: THIS IS A WARNING.”","{pet} tries to trade a sock for the oatmeal. The oatmeal growls. {pet} keeps the sock.","{pet} sniffs the oatmeal, hisses, and leaves the room backwards."],
+ s_eng_boom:["{pet} is blackened and smoking. “BEEP: I SAW THAT COMING. BEEP: I DID NOT STOP IT.”","{pet} is now bright green, which it announces is its favourite colour.","{pet}'s fur is standing straight up. It looks like a very angry dandelion."],
+ s_belt:["{pet} beeps at Gloop in what it claims is his language. It turns out to be “glorp”, only slower.","{pet} offers Gloop a sock. Gloop wears it as a hat. Friendship begins.","{pet} stares at Gloop. Gloop stares back. Neither blinks. It lasts two hours."],
+ s_nest:["“HAMSTER DETECTED. HAMSTER IS ADORABLE. THIS IS AN ERROR,” says {pet}.","{pet} whispers, “She has so many socks in her cheeks. I am so jealous.”","{pet} and the hamster have a short but intense staring contest. The hamster wins. {pet} pretends it was on purpose."],
+ s_vendy:["{pet} and Vendy trade beeps for ten minutes. Neither understands. Both agree.","{pet} tries to feed a sock into the coin slot. Vendy politely hands it back.","{pet} sits on top of Vendy, warm and smug. Vendy hums like a happy fridge."],
+ s_sheriff:["{pet} projects a tiny holographic badge on its chest. The Sheriff approves.","{pet} asks if comets wear socks. The Sheriff says no. {pet} is horrified.","{pet} chases the glittering tail out of the belt, then returns with great dignity, as if nothing happened."],
+ s_quark:["{pet} tries to match the Professor's speed and ends up beeping in slow motion, then backwards.","{pet} falls asleep waiting for the Professor to finish one word.","{pet} lies on the Professor's warm shell. Neither moves for an hour."]};
+Object.entries(SPL).forEach(([id,[b,z,m]])=>{const k=N[id].pets&&N[id].pets.shihtzu;N[id].pets={bleep:b,zorp:z,meowton:m,shihtzu:k}});
 updateMute();
 renderTitle();
 </script>
