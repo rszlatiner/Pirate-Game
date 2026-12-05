@@ -22,3 +22,8 @@ Choose Gerald (parrot), Clawdia (crab), Sir Chews-a-Lot (goat) or **Koko**, a si
 
 ## Two worlds: Pirate Seas and Deep Space
 A toggle on the title screen switches between the pirate adventure and **Lost in Space: The Missing Fuel Cell**, a second humorous story with its own crew (Captain Dot, Chef Gizmo, Navigator Luna, Engineer Pip, BRENDA the AI, Gloop, Queen Zzyx, Rusty, Old Man Orbit and Duchess Fluffnut), 7 endings, new illustrated scenes, a space colour theme, and its own Grade 8-9 word test. Leaderboards are kept separately per world; Koko flies with a space helmet.
+
+## Koko is always on the crew
+Koko the white shih tzu now joins every adventure automatically, in both worlds. Students still pick a second sidekick (Gerald, Clawdia or Sir Chews-a-Lot), and Koko adds his own jokes alongside, appears in every illustrated scene, yips, and signs off the score card.
+
+The space mission also gained three new allies: **Vendy** the advice vending machine, **Sheriff Tailswing** the comet, and **Professor Quark** the very slow space tortoise. The Galactic Alliance ending now needs all eleven friends.
