@@ -27,3 +27,23 @@ A toggle on the title screen switches between the pirate adventure and **Lost in
 Koko, the silly white shih tzu, is one of the sidekicks students can pick in **every** world (Pirate Seas and Deep Space). Each world also has its own sidekicks: Gerald, Clawdia and Sir Chews-a-Lot for pirates, and Bleep, Zorp and Meowton for space. When Koko is chosen he appears in every scene (with a space helmet in Deep Space), has his own jokes, and yips.
 
 The space mission also has three extra allies: **Vendy** the advice vending machine, **Sheriff Tailswing** the comet, and **Professor Quark** the very slow space tortoise. The Galactic Alliance ending needs all eleven friends.
+
+## Class mode (multiplayer)
+
+Tap **👥 Class mode** on the title screen.
+
+**Teacher:** choose *Host Pirate Seas* or *Host Deep Space*. A 4-letter room code appears; show it on the projector. When the crew has joined, press **Start the adventure**.
+
+**Students:** open the same site on their own device, tap *Class mode*, type the code, and build a character: made-up name, job (roles differ per world), skin, outfit, hat, sidekick (Koko is available in both worlds) and a catchphrase.
+
+How it plays:
+- One shared story. The class votes on each choice; the teacher presses **Lock in the class vote** (ties are broken at random) or taps a choice to override the vote.
+- A rotating **spotlight** student is the "you" of each scene. Their character is drawn into the scene and their job adds a funny line.
+- Each job unlocks a one-time **role action** at the hub scenes (⭐ buttons) that earns the whole crew bonus coins, so every job matters.
+- ✍️ Log prompts go to every student's device; answers collect in the teacher's **Class Log** (with a copy button).
+- The vocabulary round is taken by every student; the crew's reward is the class average.
+- The teacher can rewind, skip the spotlight, kick a player, clear a catchphrase, turn on auto-advance, and close the room. Refreshing the teacher's page resumes the room (Class mode, *Resume my room*).
+
+How it works: the teacher's device runs the story and broadcasts each scene; students only send votes, log entries and word-test results. Messaging uses Supabase Realtime Broadcast, and a small `rooms` table stores a snapshot so a refresh can recover. Setup SQL is in `supabase/rooms.sql`. The project URL and publishable (anon) key are at the top of `mp.js`.
+
+Notes: class mode needs the live site (it cannot connect inside a sandboxed preview). Rooms are open by design: anyone with the code can join, so remind students to use made-up names. Don't put personal data in names or catchphrases.
