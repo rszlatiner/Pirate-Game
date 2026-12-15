@@ -240,8 +240,8 @@ wake:{e:"🏴‍☠️",t:"A Very Bad Morning",x:[
 
 deck:{e:"⚓",t:"All Hands on Deck",x:[
  "Captain Betty stomps across the deck, waving a hook-shaped finger. (It's a finger-shaped hook. Nobody is sure which came first.)",
- "“Crab Island is DANGEROUS,” she says. “Nobody leaves this ship until I have four things: <b>the Cook's testimony, the Lookout's report, whatever's hiding in my cargo hold, and a gadget from the Professor.</b> Each of them knows something you need. Go! Chop chop! Not literally chop. Bartholomew is in a mood.”"],
- c:[{t:"Visit the galley (Bartholomew the Cook)",to:"galley",doneFlag:"h_bart"},{t:"Climb to the crow's nest (Squid-Eye Sam, the Lookout)",to:"crow",doneFlag:"h_sam"},{t:"Search the cargo hold",to:"hold",doneFlag:"h_whisk"},{t:"Knock on the Professor's workshop door",to:"workshop",doneFlag:"h_prof"},{t:"Report back to the Captain: you're ready to sail",to:"docks",needFlags:["h_bart","h_sam","h_whisk","h_prof"]}]},
+ "“Crab Island is DANGEROUS,” she says. “Nobody leaves this ship until I have <b>at least two</b> of these four things: <b>the Cook's testimony, the Lookout's report, whatever's hiding in my cargo hold, or a gadget from the Professor.</b> Each of them knows something. Which ones? Your call, sailor. Go! Chop chop! Not literally chop. Bartholomew is in a mood.”"],
+ c:[{t:"Visit the galley (Bartholomew the Cook)",to:"galley",doneFlag:"h_bart"},{t:"Climb to the crow's nest (Squid-Eye Sam, the Lookout)",to:"crow",doneFlag:"h_sam"},{t:"Search the cargo hold",to:"hold",doneFlag:"h_whisk"},{t:"Knock on the Professor's workshop door",to:"workshop",doneFlag:"h_prof"},{t:"Report back to the Captain: you're ready to sail",to:"docks",needFlags:["h_bart","h_sam","h_whisk","h_prof"],needCount:2}]},
 
 galley:{e:"🍲",t:"The Galley of Questionable Stew",x:[
  "The galley smells like boiled socks and ambition. Cook Bartholomew “Nobeard” McGee stands over a cauldron, stirring a stew that is bubbling in colours not found in nature.",
@@ -638,7 +638,7 @@ function go(id){
 function lockMsg(c){
   if(c.need&&!hasItem(c.need))return `🔒 You need: ${ITEMS[c.need][1]}`;
   if(c.needFlag&&!G.flags[c.needFlag])return `🔒 You haven't befriended ${ALLIES[c.needFlag]||"the right friend"} yet`;
-  if(c.needFlags){const miss=c.needFlags.filter(f=>!G.flags[f]);if(miss.length)return `🔒 Still needed: ${miss.map(f=>NAMES[f]||f).join(", ")}`}
+  if(c.needFlags){const miss=c.needFlags.filter(f=>!G.flags[f]);const need=c.needCount||c.needFlags.length;if(c.needFlags.length-miss.length<need)return c.needCount?`🔒 Visit at least ${need} of the ${c.needFlags.length} crew first (${c.needFlags.length-miss.length} so far)`:`🔒 Still needed: ${miss.map(f=>NAMES[f]||f).join(", ")}`}
   if(c.minGold&&G.gold<c.minGold)return `🔒 You need ${c.minGold} 🪙`;
   return "";
 }
@@ -1020,8 +1020,8 @@ s_wake:{e:"🚀",t:"A Very Bad Morning in Space",x:[
 
 s_bridge:{e:"🛰️",t:"The Bridge of Mild Panic",x:[
  "Captain Dot Quasar-Smith is three feet tall, bright green, and has the voice of a foghorn. She stands on a box so she can see out of the window, and she is pointing at you with a stylus.",
- "“Cadet! The Fuel Cell is gone and we have about eleven days of air. That is roughly one sandwich and a half. Talk to the crew. Somebody saw something. Somebody <i>always</i> sees something.”"],
- c:[{t:"Visit Galley 9 (Chef Gizmo, the Cook-Bot)",to:"s_galley",doneFlag:"s_h_chef"},{t:"Climb to the Observation Dome (Navigator Luna)",to:"s_obs",doneFlag:"s_h_nav"},{t:"Squeeze into the Engine Bay (Engineer Pip)",to:"s_engine",doneFlag:"s_h_eng"},{t:"Enter the Computer Core (BRENDA the AI)",to:"s_core",doneFlag:"s_h_ai"},{t:"Report to the Captain: you're ready to launch",to:"s_launch",needFlags:["s_h_chef","s_h_nav","s_h_eng","s_h_ai"]}]},
+ "“Cadet! The Fuel Cell is gone and we have about eleven days of air. That is roughly one sandwich and a half. Talk to at least two of the crew. Somebody saw something. Somebody <i>always</i> sees something.”"],
+ c:[{t:"Visit Galley 9 (Chef Gizmo, the Cook-Bot)",to:"s_galley",doneFlag:"s_h_chef"},{t:"Climb to the Observation Dome (Navigator Luna)",to:"s_obs",doneFlag:"s_h_nav"},{t:"Squeeze into the Engine Bay (Engineer Pip)",to:"s_engine",doneFlag:"s_h_eng"},{t:"Enter the Computer Core (BRENDA the AI)",to:"s_core",doneFlag:"s_h_ai"},{t:"Report to the Captain: you're ready to launch",to:"s_launch",needFlags:["s_h_chef","s_h_nav","s_h_eng","s_h_ai"],needCount:2}]},
 
 s_galley:{e:"🍲",t:"Galley 9: Home of the Mystery Oatmeal",x:[
  "Chef Gizmo is a cook-bot with a ladle for a hand and four hundred recipes, every single one of them oatmeal. A sign above the stove reads <b>DAYS SINCE SOMEBODY LIKED MY FOOD: 0</b>.",
