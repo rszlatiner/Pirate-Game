@@ -195,7 +195,7 @@ body.space h2.title{font-size:26px}
       <li><b>Characters with jobs:</b> every side character is essential to the plot. Ask: what does each character <i>want</i>, and what would change if they were removed?</li>
       <li><b>Humour toolkit:</b> look for exaggeration, deadpan, puns, running gags (the trousers, Kevin, the monocle) and rule-of-three.</li>
       <li><b>Leaderboard:</b> scores are stored on each device. For a class competition, use the "Copy leaderboard" button and collect results, or have students compare "Journeys" and discuss which choices earned the most doubloons.</li>
-      <li><b>Vocabulary round (Grades 8–9):</b> the Captain's Word Test on the deck asks five questions drawn from 22 Tier-2 words (e.g. ominous, ambiguous, meticulous, ubiquitous): fill-in-the-blank and meaning-in-context. Correct words go on the Word Wall in the Log. A Captain's Log prompt then asks students to use three of them in a short paragraph.</li>
+      <li><b>Vocabulary round (Grade 6):</b> the Captain's Word Test on the deck asks five questions drawn from 22 Grade 6 words (e.g. ominous, cautious, reluctant, plentiful): fill-in-the-blank and meaning-in-context. Correct words go on the Word Wall in the Log. A Captain's Log prompt then asks students to use three of them in a short paragraph.</li>
       <li><b>Illustrated scenes and sound:</b> every passage has an animated scene. Sound effects are synthesised in the browser and can be muted with the Sound button (handy in a quiet classroom).</li>
       <li><b>Two worlds, one toggle:</b> students can switch between <b>Pirate Seas</b> and <b>Deep Space</b> on the title screen. The space mission has its own story, characters, endings, vocabulary words and colour theme, so you can set the same task (e.g. “find the three jokes”) in both and compare. Leaderboards are kept separately for each world.</li>
       <li><b>Class mode (multiplayer):</b> tap <b>Class mode</b> on the title screen to host a live room. Students join with a 4-letter code on their own devices, build a character, and the class votes on each choice while you steer. Log prompts from every student collect in your Class Log. Remind students to use made-up names.</li>
@@ -931,30 +931,30 @@ const play=n=>{if(P.mute)return;try{SFX[n]&&SFX[n]()}catch(e){}};
 function updateMute(){$("bMute").textContent=P.mute?"🔇 Sound off":"🔊 Sound on"}
 $("bMute").onclick=()=>{P.mute=!P.mute;save();updateMute();if(!P.mute)play("ding")};
 
-/* ---------------- VOCABULARY ROUND (Grades 8–9) ---------------- */
+/* ---------------- VOCABULARY ROUND (Grade 6) ---------------- */
 const WORDS=[
- {w:"ominous",pos:"adj.",d:"giving the feeling that something bad is about to happen",s:"The ____ clouds gathered over the Wobbling Pickle, and even the crew stopped singing."},
- {w:"meticulous",pos:"adj.",d:"showing great care and attention to detail",s:"Professor Bubbles was ____ about his inventions, checking every bolt twice. (One still exploded.)"},
- {w:"reluctant",pos:"adj.",d:"unwilling and hesitant to do something",s:"The crabs were ____ to let a stranger cross their bridge."},
- {w:"ambiguous",pos:"adj.",d:"unclear because it can be understood in more than one way",s:"Madame Mizzenmast's prophecy was so ____ that it could mean absolutely anything."},
- {w:"indignant",pos:"adj.",d:"angry because something seems unfair",s:"Bartholomew was ____ when someone accused him of stealing a hat he had only baked."},
- {w:"ostentatious",pos:"adj.",d:"showy in a way meant to impress other people",s:"Steve's gold monocle was an ____ display of seagull wealth."},
- {w:"nonchalant",pos:"adj.",d:"calm and relaxed, as if not worried at all",s:"Dave stayed ____ as the dance-off began, calmly stroking his moustache."},
- {w:"surreptitious",pos:"adj.",d:"done secretly so that others will not notice",s:"The ____ footprints in the butter led straight toward the railing."},
- {w:"jubilant",pos:"adj.",d:"feeling or showing great joy, especially in victory",s:"The crew was ____ when the Hat of Destiny finally returned."},
- {w:"eloquent",pos:"adj.",d:"able to speak clearly and persuasively",s:"Steve gave an ____ speech about why a seagull needs a fancy nest."},
- {w:"lament",pos:"v.",d:"to express deep sadness or regret about something",s:"The cook began to ____ the loss of his favourite pie dish."},
- {w:"audacious",pos:"adj.",d:"bold and willing to take surprising risks",s:"Being fired from a cannon was an ____ way to reach an island."},
- {w:"scrutinize",pos:"v.",d:"to examine something very closely and carefully",s:"You ____ the footprints for any sign of a monocle mark."},
- {w:"prudent",pos:"adj.",d:"wise and careful about planning for the future",s:"It was ____ to pack a rubber chicken for emergencies."},
- {w:"belligerent",pos:"adj.",d:"hostile and ready to fight",s:"One ____ crab pinched every boot that passed the bridge."},
- {w:"benevolent",pos:"adj.",d:"kind, generous and well-meaning",s:"King Crabsworth was a ____ ruler, even if he was a little snappy."},
- {w:"flamboyant",pos:"adj.",d:"colourful, confident and attracting attention",s:"Dave's ____ dance moves stunned the entire book club."},
- {w:"tenacious",pos:"adj.",d:"holding on firmly; refusing to give up",s:"A ____ seagull will defend her nest until her last feather falls out."},
- {w:"futile",pos:"adj.",d:"pointless because it has no chance of success",s:"Climbing the spire with bare hands was ____; you slid down every time."},
- {w:"pragmatic",pos:"adj.",d:"dealing with things in a practical, realistic way",s:"The ____ pirate packed spare biscuits instead of a spare sword."},
- {w:"ubiquitous",pos:"adj.",d:"seeming to be found everywhere at once",s:"Rubber chickens were ____ on the ship: in every crate, barrel and cupboard."},
- {w:"melancholy",pos:"adj.",d:"feeling thoughtful and quietly sad",s:"Kevin sang a ____ song to the waves because nobody ever visited."}
+ {w:"ominous",pos:"adj.",d:"giving a feeling that something bad is about to happen",s:"The ____ clouds gathered over the Wobbling Pickle, and even the crew stopped singing."},
+ {w:"cautious",pos:"adj.",d:"careful to avoid danger or mistakes",s:"Professor Bubbles was ____ about his inventions, checking every bolt twice. (One still exploded.)"},
+ {w:"reluctant",pos:"adj.",d:"not wanting to do something",s:"The crabs were ____ to let a stranger cross their bridge."},
+ {w:"mysterious",pos:"adj.",d:"strange and hard to explain or understand",s:"Madame Mizzenmast's prophecy was so ____ that nobody could work out what it meant."},
+ {w:"furious",pos:"adj.",d:"extremely angry",s:"Bartholomew was ____ when someone accused him of stealing a hat he had only baked."},
+ {w:"extravagant",pos:"adj.",d:"fancy and costly, much more than is needed",s:"Steve's gold monocle was an ____ display of seagull wealth."},
+ {w:"carefree",pos:"adj.",d:"calm and not worried about anything",s:"Dave stayed ____ as the dance-off began, calmly stroking his moustache."},
+ {w:"stealthy",pos:"adj.",d:"quiet and secret so that nobody notices",s:"The ____ thief tiptoed past the sleeping crew, leaving buttery footprints behind."},
+ {w:"triumphant",pos:"adj.",d:"feeling great joy after a win or success",s:"The crew felt ____ when the Hat of Destiny finally returned."},
+ {w:"persuasive",pos:"adj.",d:"good at convincing other people to agree",s:"Steve gave a ____ speech about why a seagull needs a fancy nest."},
+ {w:"mourn",pos:"v.",d:"to feel and show sadness about a loss",s:"The cook began to ____ the loss of his favourite pie dish."},
+ {w:"bold",pos:"adj.",d:"brave and willing to take risks",s:"Being fired from a cannon was a ____ way to reach an island."},
+ {w:"examine",pos:"v.",d:"to look at something very closely",s:"You ____ the footprints for any sign of a monocle mark."},
+ {w:"sensible",pos:"adj.",d:"showing good judgment and common sense",s:"It was ____ to pack a rubber chicken for emergencies."},
+ {w:"fierce",pos:"adj.",d:"very strong and angry, ready to fight",s:"One ____ crab pinched every boot that passed the bridge."},
+ {w:"generous",pos:"adj.",d:"kind and happy to give to others",s:"King Crabsworth was a ____ ruler, even if he was a little snappy."},
+ {w:"dramatic",pos:"adj.",d:"exciting and exaggerated to get attention",s:"Dave's ____ dance moves stunned the entire book club."},
+ {w:"determined",pos:"adj.",d:"refusing to give up",s:"A ____ seagull will defend her nest until her last feather falls out."},
+ {w:"futile",pos:"adj.",d:"pointless because it cannot possibly work",s:"Climbing the spire with bare hands was ____; you slid down every time."},
+ {w:"practical",pos:"adj.",d:"sensible and useful in real life",s:"The ____ pirate packed spare biscuits instead of a spare sword."},
+ {w:"plentiful",pos:"adj.",d:"available in large amounts",s:"Rubber chickens were ____ on the ship: in every crate, barrel and cupboard."},
+ {w:"gloomy",pos:"adj.",d:"sad and dark in mood",s:"Kevin sang a ____ song to the waves because nobody ever visited."}
 ];
 function makeVQ(){
   const bank=(WID()==="space"?WORDS_S:WORDS);const pool=shuffle(bank).slice(0,5);
@@ -1198,28 +1198,28 @@ s_vocab_done:{e:"📚",t:"Word Test Complete",vdone:true,x:[
 N.s_bridge.c.splice(4,0,{t:"Take Captain Dot's Space Code word test (optional: earn up to 5 credits)",to:"s_vocab",doneFlag:"v_vocab"});
 
 const WORDS_S=[
- {w:"colossal",pos:"adj.",d:"extremely large",s:"A ____ asteroid blocked out half of the stars."},
+ {w:"enormous",pos:"adj.",d:"extremely large",s:"An ____ asteroid blocked out half of the stars."},
  {w:"hostile",pos:"adj.",d:"unfriendly or aggressive",s:"BRENDA stayed ____ until somebody finally told her a joke."},
- {w:"anomaly",pos:"n.",d:"something unusual that does not fit the normal pattern",s:"The scanner picked up an ____: a hamster-shaped hole in the ship's shield."},
- {w:"precarious",pos:"adj.",d:"dangerously unstable or insecure",s:"Pip balanced in a ____ position on a loose metal panel."},
- {w:"derelict",pos:"adj.",d:"abandoned and in poor condition",s:"Nest-7 was a ____ satellite, silent for fifty years."},
- {w:"formidable",pos:"adj.",d:"inspiring fear or respect because of size or power",s:"The hamster looked ____ with her cheeks fully loaded."},
- {w:"inevitable",pos:"adj.",d:"certain to happen; unavoidable",s:"After tasting the oatmeal, a stomach ache was ____."},
- {w:"resilient",pos:"adj.",d:"able to recover quickly from difficulties",s:"Rusty was ____: three hundred years alone and still cheerful."},
- {w:"ingenious",pos:"adj.",d:"clever, original and inventive",s:"Pip's ____ plan used a sandwich, a spring and a very long cable."},
- {w:"sceptical",pos:"adj.",d:"doubtful and not easily convinced",s:"The Captain was ____ that oatmeal could really growl."},
- {w:"apprehensive",pos:"adj.",d:"anxious that something bad may happen",s:"You felt ____ as the airlock hissed open."},
- {w:"meagre",pos:"adj.",d:"small in quantity and poor in quality",s:"The crew shared a ____ ration: half a biscuit each."},
- {w:"relentless",pos:"adj.",d:"continuing without pause or weakening",s:"The alarm was ____, beeping every four seconds."},
- {w:"obsolete",pos:"adj.",d:"no longer used because something newer has replaced it",s:"Rusty's wheels were ____ before you were born."},
+ {w:"peculiar",pos:"adj.",d:"strange and not what you expect",s:"The scanner picked up a ____ signal: a hamster-shaped hole in the ship's shield."},
+ {w:"unstable",pos:"adj.",d:"likely to fall or change; not steady",s:"Pip balanced in an ____ position on a loose metal panel."},
+ {w:"abandoned",pos:"adj.",d:"left empty and no longer used",s:"Nest-7 was an ____ satellite, silent for fifty years."},
+ {w:"mighty",pos:"adj.",d:"very strong and powerful",s:"The hamster looked ____ with her cheeks fully loaded."},
+ {w:"unavoidable",pos:"adj.",d:"impossible to stop or escape",s:"After tasting the oatmeal, a stomach ache was ____."},
+ {w:"resilient",pos:"adj.",d:"able to bounce back after something difficult",s:"Rusty was ____: three hundred years alone and still cheerful."},
+ {w:"inventive",pos:"adj.",d:"clever and full of new ideas",s:"Pip's ____ plan used a sandwich, a spring and a very long cable."},
+ {w:"doubtful",pos:"adj.",d:"not sure that something is true",s:"The Captain was ____ that oatmeal could really growl."},
+ {w:"nervous",pos:"adj.",d:"worried about what might happen",s:"You felt ____ as the airlock hissed open."},
+ {w:"scarce",pos:"adj.",d:"hard to find; not enough to go around",s:"Food was ____ on board: the crew shared half a biscuit each."},
+ {w:"constant",pos:"adj.",d:"never stopping",s:"The alarm was ____, beeping every four seconds."},
+ {w:"outdated",pos:"adj.",d:"no longer used because something newer exists",s:"Rusty's wheels were ____ before you were born."},
  {w:"adrift",pos:"adj.",d:"floating without direction or control",s:"Without any fuel, the ship floated ____ among the stars."},
- {w:"perilous",pos:"adj.",d:"full of danger or risk",s:"The ____ journey crossed an entire asteroid belt."},
- {w:"conspicuous",pos:"adj.",d:"easily seen; attracting attention",s:"The bright orange suit was ____ against the black sky."},
- {w:"jettison",pos:"v.",d:"to throw something out of a vehicle to make it lighter",s:"You had to ____ the oatmeal to save weight."},
- {w:"tranquil",pos:"adj.",d:"calm, peaceful and free from disturbance",s:"The moon base was ____, apart from the moths arguing."},
- {w:"vigilant",pos:"adj.",d:"keeping careful watch for possible danger",s:"Luna stayed ____ at the dome, scanning for hamsters."},
- {w:"elaborate",pos:"adj.",d:"detailed, complicated and carefully planned",s:"Queen Zzyx wore an ____ crown made of silver dust."},
- {w:"gravitate",pos:"v.",d:"to be drawn toward something, as if by attraction",s:"Every crew member seemed to ____ toward the snack cupboard."}
+ {w:"perilous",pos:"adj.",d:"full of danger",s:"The ____ journey crossed an entire asteroid belt."},
+ {w:"noticeable",pos:"adj.",d:"easy to see; standing out",s:"The bright orange suit was ____ against the black sky."},
+ {w:"discard",pos:"v.",d:"to throw something away",s:"You had to ____ the oatmeal to save weight."},
+ {w:"peaceful",pos:"adj.",d:"calm and quiet",s:"The moon base was ____, apart from the moths arguing."},
+ {w:"alert",pos:"adj.",d:"watching carefully and ready for danger",s:"Luna stayed ____ at the dome, scanning for hamsters."},
+ {w:"elaborate",pos:"adj.",d:"having many detailed parts",s:"Queen Zzyx wore an ____ crown made of silver dust."},
+ {w:"drift",pos:"v.",d:"to move slowly toward something",s:"Every crew member seemed to ____ toward the snack cupboard."}
 ];
 const ALLWORDS=WORDS.concat(WORDS_S);
 
